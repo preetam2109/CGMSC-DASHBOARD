@@ -279,6 +279,8 @@ export class MenuServiceService {
             { label: 'Search Work', route: '/SearchingWork' },
 
             { label: 'Work Abstract', route: '/InfrastructureHome', verified: true },
+            { label: 'Live Running Works Monitoring Map', route: '/RunningWorkMap' },
+
             { label: 'Running Works Abstract', route: '/RunningWorksReports' },
             { label: 'Running Works Timeline', route: '/RunningWork' },
 
@@ -473,6 +475,7 @@ export class MenuServiceService {
             { label: 'Search Work', route: '/SearchingWork' },
             { label: 'Work Abstract', route: '/InfrastructureHome', verified: true },
             { label: 'Running Works Abstract', route: '/RunningWorksReports', verified: true },
+             { label: 'Live Running Works Monitoring Map', route: '/RunningWorkMap' },
             { label: 'Running Works Timeline', route: '/RunningWork' },
             { label: 'Progress on Scheme', route: '/SchemeWiseDetails' },
             { label: 'Administrative Sanction', route: '/AdministrativeSanction' },
@@ -1378,6 +1381,7 @@ export class MenuServiceService {
 
           { label: 'Search Work', route: '/SearchingWork' },
           { label: 'Work Abstract', route: '/InfrastructureHome', verified: true },
+           { label: 'Live Running Works Monitoring Map', route: '/RunningWorkMap' },
           { label: 'Running Works Abstract', route: '/RunningWorksReports' },
           { label: 'Running Works Timeline', route: '/RunningWork' },
           { label: 'Administrative Sanction', route: '/AdministrativeSanction' },
@@ -1436,6 +1440,7 @@ export class MenuServiceService {
           { label: 'Bills Payment Released', route: '/PaidBills' },
           { label: 'Search Work', route: '/SearchingWork' },
           { label: 'Work Abstract', route: '/InfrastructureHome', verified: true },
+           { label: 'Live Running Works Monitoring Map', route: '/RunningWorkMap' },
           { label: 'Running Works Abstract', route: '/RunningWorksReports' },
           { label: 'Running Works Timeline', route: '/RunningWork' },
           { label: 'Administrative Sanction', route: '/AdministrativeSanction' },
@@ -1527,6 +1532,7 @@ export class MenuServiceService {
           { label: 'Bills Payment Released', route: '/PaidBills' },
           { label: 'Search Work', route: '/SearchingWork' },
           { label: 'Work Abstract', route: '/InfrastructureHome', verified: true },
+           { label: 'Live Running Works Monitoring Map', route: '/RunningWorkMap' },
           { label: 'Running Works Abstract', route: '/RunningWorksReports' },
           { label: 'Running Works Timeline', route: '/RunningWork' },
           { label: 'Administrative Sanction', route: '/AdministrativeSanction' },

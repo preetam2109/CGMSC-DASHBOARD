@@ -22,6 +22,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { InsertUserPageViewLogmodal } from 'src/app/Model/DashLoginDDL';
+import {  Input, OnChanges, SimpleChanges } from '@angular/core';
 export type ChartOptions = {
   series: ApexAxisChartSeries;
   chart: ApexChart;
@@ -57,6 +58,7 @@ export type ChartOptions = {
   styleUrl: './searching-work.component.css',
 })
 export class SearchingWorkComponent {
+  @Input() workCode: string | null = null;
   base64Data!: string;
   InsertUserPageViewLogdata: InsertUserPageViewLogmodal = new InsertUserPageViewLogmodal();
 
@@ -98,6 +100,17 @@ export class SearchingWorkComponent {
     this.fullUrl = window.location.href;
     this.dataSource = new MatTableDataSource<WorkBillStatus>([]);
 
+  }
+ngOnChanges(changes: SimpleChanges): void {
+  
+    if (changes['workCode'] && this.workCode) {
+      this.workID= this.workCode; // Assign the input workCode to workID
+       this.GetWorkDetails();
+      // alert(`Received workCode: ${this.workCode}`);
+
+      // Apna existing search / detail load method yahan call karein, e.g.:
+      // this.searchByWorkCode(this.workCode);
+    }
   }
 
   ngOnInit(): void {

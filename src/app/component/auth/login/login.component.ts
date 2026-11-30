@@ -297,12 +297,9 @@ export class LoginComponent implements OnInit, AfterViewInit {
   }
 
   setRolePublic(name: any) {
+    // debugger;
     // alert(name)
     // return;
-
-
-
-
     if (name == 'Public') {
       // return;
       this.rolename = 'Public';
@@ -314,9 +311,19 @@ export class LoginComponent implements OnInit, AfterViewInit {
 
       this.router.navigate(['public-view1'])
 
-    } else if (name == 'Equipment_Reagent_Public') {
+    } 
+    
+    else if (name == 'RunningWorkMapPublicView') {
+       this.rolename = 'RunningWorkMap_Public';
+      this.setRole(this.rolename);
+      this.firstname = 'Public View of CGMSCL Live Running Works Monitoring Map'
+      sessionStorage.setItem('firstname', this.firstname);
+      this.router.navigate(['/RunningWorkMapPublicView'])
+    }
+    else if (name == 'Equipment_Reagent_Public') {
       alert('Public View Features of Equipment & Reagent is coming soon!')
-    } else {
+    }
+    else {
       // return;
       this.rolename = 'Infrastructure_Public';
       this.setRole(this.rolename);
