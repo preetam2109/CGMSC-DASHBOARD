@@ -1,0 +1,78 @@
+#cg-leaflet-map {
+  height: 75vh;
+  width: 100%;
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+}
+
+.dist-label {
+  background: rgba(255, 255, 255, 0.92);
+  color: #111827;
+  border: 1px solid #94a3b8;
+  font-weight: 600;
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+
+.selected-work-card {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  width: 270px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 12px;
+  z-index: 900;
+}
+
+.work-list-panel {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.cg-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  padding: 16px;
+}
+
+.cg-modal-box {
+  background: #ffffff;
+  width: 100%;
+  max-width: 680px;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+
+.cg-building-marker {
+  background: transparent !important;
+  border: none !important;
+}
+
+.cg-detail-modal {
+  max-width: 1140px;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.cg-detail-body {
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.leaflet-popup-content button {
+  float: none !important;
+  box-sizing: border-box !important;
+  text-align: center !important;
+}
