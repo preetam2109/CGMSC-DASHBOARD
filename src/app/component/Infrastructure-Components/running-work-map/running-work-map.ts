@@ -61,7 +61,7 @@ isDivisionUser: boolean = false;
   selectedSearchWork: any = null;
 
   imageBaseUrl = 'https://cgmsc.gov.in/himisr/ProgressImages/';
-
+isDivisionLocked: boolean = false;
   constructor(
     private http: HttpClient,
     public api: ApiService,
@@ -95,20 +95,19 @@ isDivisionUser: boolean = false;
   }
 private applyInitialDivisionFromStorage(): void {
   const roleName = localStorage.getItem('roleName');
-  const localDivId = localStorage.getItem('divisionID');
   const sessionDivId = sessionStorage.getItem('divisionID');
+  const hasSessionDiv = Boolean(sessionDivId && sessionDivId.trim() !== '');
 
-  // Agar localStorage mein divisionID hai toh load time par wahi use karein
-  if (localDivId && localDivId.trim() !== '') {
-    this.Did = localDivId.trim();
-  } else if (roleName === 'Division' && sessionDivId && sessionDivId.trim() !== '') {
-    this.Did = sessionDivId.trim();
+  if (roleName === 'Division' && hasSessionDiv) {
+    this.Did = sessionDivId!.trim();
+    this.isDivisionLocked = true;
   } else {
     this.Did = '0';
+    this.isDivisionLocked = false;
   }
-
-  this.isDivisionUser = roleName === 'Division' && Boolean(this.Did && this.Did !== '0');
 }
+
+
 onResetFilters(): void {
   this.applyInitialDivisionFromStorage();
   this.mainSchemeID = 0;
@@ -117,14 +116,7 @@ onResetFilters(): void {
   this.selectedWork = null;
   this.fetchWorks();
 }
-  // onResetFilters(): void {
-  //   this.Did = '0';
-  //   this.mainSchemeID = 0;
-  //   this.districT_ID = null;
-  //   this.searchText = '';
-  //   this.selectedWork = null;
-  //   this.fetchWorks();
-  // }
+
   private findWorkById(workId: any): any {
     return (
       this.filteredWorks.find(

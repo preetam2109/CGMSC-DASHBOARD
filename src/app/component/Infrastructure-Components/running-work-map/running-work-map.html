@@ -4,6 +4,22 @@
     <div class="card-body py-2">
       <div class="row g-2 align-items-end">
         <div class="col-md-2">
+  <label class="form-label small fw-bold mb-1">Select Division</label>
+  <ng-select
+    [items]="divisions"
+    bindLabel="name"
+    bindValue="Did"
+    [(ngModel)]="Did"
+    name="Did"
+    [disabled]="isDivisionLocked"
+    [placeholder]="!Did ? 'Select Division' : ''"
+    [searchable]="true"
+    [clearable]="!isDivisionLocked"
+    [appendTo]="'body'"
+    class="form-control p-0">
+  </ng-select>
+</div>
+        <!-- <div class="col-md-2">
           <label class="form-label small fw-bold mb-1">Select Division</label>
           <ng-select
             [items]="divisions"
@@ -17,7 +33,7 @@
             [appendTo]="'body'"
             class="form-control p-0">
           </ng-select>
-        </div>
+        </div> -->
 
         <div class="col-md-2">
           <label class="form-label small fw-bold mb-1">Select Main Scheme</label>
@@ -84,9 +100,9 @@
       <div class="d-flex flex-wrap gap-2 align-items-center mt-2 pt-2 border-top small">
         <span class="badge bg-danger">Plotted on Map: {{ plottedCount }}</span>
         <span class="badge bg-dark">Matching Works: {{ filteredWorks.length }}</span>
-        <span class="badge bg-secondary" *ngIf="skippedCoordsCount > 0">
+        <!-- <span class="badge bg-secondary" *ngIf="skippedCoordsCount > 0">
           Outside/Invalid Coords: {{ skippedCoordsCount }}
-        </span>
+        </span> -->
         <span class="text-muted ms-auto">
    Tip: Hover over a marker to preview or click it to view details and images.
         </span>
