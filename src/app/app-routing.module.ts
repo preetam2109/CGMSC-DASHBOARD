@@ -219,6 +219,7 @@ import { FundReleaseManagement } from './fund-release-management/fund-release-ma
 import { DeliveryPerformanceInsights } from './component/ORACLE-DASHBOARD/delivery-performance-insights/delivery-performance-insights';
 import { DrugsPipelineStatusPOGiven } from './component/ORACLE-DASHBOARD/drugs-pipeline-status-po-given/drugs-pipeline-status-po-given';
 import { RunningWorkMap } from './component/Infrastructure-Components/running-work-map/running-work-map';
+import { OpeningBalanceRpoComponent } from './component/opening-balance-rpo/opening-balance-rpo.component';
 // import { ConversationHodCgmscComponent } from './component/tender-status /conversation-hod-cgmsc/conversation-hod-cgmsc.component';
 // import { TenderStatusDashComponent } from './component/tender-status /tender-status-dash/tender-status-dash.component';
 
@@ -535,6 +536,7 @@ const routes: Routes = [
 
   //#region public view 
 
+  { path: 'OpeningBalanceRpo', component: OpeningBalanceRpoComponent },
   { path: 'RunningWorkMapPublicView', component: RunningWorkMap },
   { path: 'GrowthInProcurmentTabPublic', component: GrowthInProcurmentTabComponent },
   { path: 'distributionPublic', component: DistributionTabComponent },
