@@ -264,6 +264,7 @@ export class MenuServiceService {
             { label: 'Supply/Installation Status', route: '/dispatchPending' },
             { label: 'Orders', route: '/dhs' },
             { label: 'Reagent Issue', route: '/ReagentIssue' },
+            { label: 'Opening Balance Report', route: '/OpeningBalanceRpo' },
           ],
           Infrastructure: [
             { label: 'Home', route: '/home' },

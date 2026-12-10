@@ -128,12 +128,13 @@ export class ApiService {
   // private apiUrl = 'https://cgmsc.gov.in/HIMIS_APIN/api';
 
   // private apiUrl = 'https://www.cgmsc.gov.in/HIMIS_APIN/api';
+  private apiUrlEMS = 'https://cgmsc.gov.in/emsapi/api/';
 
 
   private apiUrl = 'https://cgmsc.gov.in/HIMIS_APIN/api';
   private AAM_API_URL = 'https://dpdmis.in/AAMAPIMR/api';
   private CGMSCHO_API2 = 'https://dpdmis.in/CGMSCHO_API2/api';
-
+  
 
   // private CGMSCHO_API2 = 'http://141.148.193.157/CGMSCHO_API2/api';
 
@@ -155,6 +156,13 @@ export class ApiService {
   //    
   //   return this.http.get<Districts[]>(`https://localhost:7288/api/District`)
   // }
+
+  public getEMS(url: string, options?: any) {
+    // debugger
+
+  return this.http.get(this.apiUrlEMS + url, options);
+}
+
 
   KPIFacilityDetai(distId: any) {
     return this.http.get<any[]>(`${this.AAM_API_URL}/AAMAdmin/KPIFacilityDetai?distId=${distId}`);
