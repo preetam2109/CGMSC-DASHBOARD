@@ -43,33 +43,33 @@ export class AppComponent implements OnInit, DoCheck {
     // Storage listener reserved for cross-tab events
   }
 
-  // Excessive Session Timeout Mitigation (CWE-613) - 15 Minutes Inactivity Limit
-  private readonly INACTIVITY_LIMIT_MS = 15 * 60 * 1000; // 15 Minutes
-  private inactivityTimer: any;
+  // Excessive Session Timeout Mitigation (CWE-613) - Disabled per user request
+  // private readonly INACTIVITY_LIMIT_MS = 15 * 60 * 1000; // 15 Minutes
+  // private inactivityTimer: any;
 
-  @HostListener('window:mousemove')
-  @HostListener('window:keydown')
-  @HostListener('window:click')
-  @HostListener('window:scroll')
-  @HostListener('window:touchstart')
-  resetInactivityTimer() {
-    if (this.basicAuthentication.isUserLogedIn()) {
-      if (this.basicAuthentication.checkAndHandleSessionTimeout()) {
-        return;
-      }
-      this.basicAuthentication.updateLastActivityTime();
-      clearTimeout(this.inactivityTimer);
-      this.inactivityTimer = setTimeout(() => {
-        this.handleInactivityTimeout();
-      }, this.INACTIVITY_LIMIT_MS);
-    }
-  }
+  // @HostListener('window:mousemove')
+  // @HostListener('window:keydown')
+  // @HostListener('window:click')
+  // @HostListener('window:scroll')
+  // @HostListener('window:touchstart')
+  // resetInactivityTimer() {
+  //   if (this.basicAuthentication.isUserLogedIn()) {
+  //     if (this.basicAuthentication.checkAndHandleSessionTimeout()) {
+  //       return;
+  //     }
+  //     this.basicAuthentication.updateLastActivityTime();
+  //     clearTimeout(this.inactivityTimer);
+  //     this.inactivityTimer = setTimeout(() => {
+  //       this.handleInactivityTimeout();
+  //     }, this.INACTIVITY_LIMIT_MS);
+  //   }
+  // }
 
-  private handleInactivityTimeout() {
-    if (this.basicAuthentication.isUserLogedIn()) {
-      this.basicAuthentication.checkAndHandleSessionTimeout();
-    }
-  }
+  // private handleInactivityTimeout() {
+  //   if (this.basicAuthentication.isUserLogedIn()) {
+  //     this.basicAuthentication.checkAndHandleSessionTimeout();
+  //   }
+  // }
 
 
   isExternalLink(route: string): boolean {
@@ -128,19 +128,20 @@ export class AppComponent implements OnInit, DoCheck {
 
   ngOnInit(): void {
     if (this.basicAuthentication.isUserLogedIn()) {
-      if (this.basicAuthentication.checkAndHandleSessionTimeout()) {
-        return;
-      }
+      // Session timeout auto-logout disabled per user request
+      // if (this.basicAuthentication.checkAndHandleSessionTimeout()) {
+      //   return;
+      // }
       this.basicAuthentication.isSessionValid();
     }
-    this.resetInactivityTimer();
+    // this.resetInactivityTimer();
 
-    // Periodic check every 10 seconds for 15-minute inactivity session timeout
-    setInterval(() => {
-      if (this.basicAuthentication.isUserLogedIn()) {
-        this.basicAuthentication.checkAndHandleSessionTimeout();
-      }
-    }, 10000);
+    // Periodic check every 10 seconds for 15-minute inactivity session timeout - Disabled per user request
+    // setInterval(() => {
+    //   if (this.basicAuthentication.isUserLogedIn()) {
+    //     this.basicAuthentication.checkAndHandleSessionTimeout();
+    //   }
+    // }, 10000);
 
     this.router.events.subscribe(event => {
       if (event instanceof NavigationStart) {

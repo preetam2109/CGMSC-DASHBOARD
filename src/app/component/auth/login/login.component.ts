@@ -291,9 +291,8 @@ export class LoginComponent implements OnInit, AfterViewInit {
 
 
   setRole(approle: string) {
-
     this.approle = approle;
-    localStorage.setItem('roleName', approle);
+    this.loginService.setRole(approle);
   }
 
   setRolePublic(name: any) {
@@ -482,7 +481,7 @@ export class LoginComponent implements OnInit, AfterViewInit {
             sessionStorage.setItem('firstname', nameToStore);
             localStorage.setItem('firstname', nameToStore);
             if (this.rolename) {
-              localStorage.setItem('roleName', this.rolename);
+              this.loginService.setRole(this.rolename);
             }
             this.loginService.registerActiveSession(this.emailid || nameToStore || this.userid);
             this.InsertUserLoginLog();

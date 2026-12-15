@@ -63,12 +63,23 @@ export class MenuServiceService {
                     { label: 'Facility & Warehouse Stock Availability Status', route: '/dhsfacility-stock' },
                     { label: 'Stock Out & Stock Availability in Warehouse', route: '/stock-ou-and-stock-availability-in-warehouse' },
                     { label: 'Item wise Stock', route: '/item-wise-stock' },
-                    { label: 'AAM Stock Status', route: '/aam-stock-status', verified: true },
-                    { label: 'AAM Near Expiry Monitoring', route: '/aam-near-expiry-monitoring', verified: true },
-                    { label: 'AMM Facility Monitoring', route: '/amm-facility-monitoring', verified: true },
+                    
                     { label: 'Facility Annual Indent Vs. Issuance & Stocks', route: '/fac-ai-vs-issuance-stocks', verified: true },
                     { label: 'Medical College Hospital NOC Analytics', route: '/medical-college-hospital-noc-analytics', verified: true },
                     { label: 'Delivery Performance Insights', route: '/delivery-performance-insights-oracle', verified: true },
+
+                  ]
+                },
+                {
+                  label: 'AAM',
+                  route: '',
+                  submenu: [
+                    { label: 'AAM Stock Status', route: '/aam-stock-status' },
+                    { label: 'AAM Near Expiry Monitoring', route: '/aam-near-expiry-monitoring' },
+                    { label: 'AMM Facility Monitoring', route: '/amm-facility-monitoring' },
+                    { label: 'AAM Facility Performance', route: '/aam-facility-performance', verified: true},
+                    { label: 'AAM Facility Indent', route: '/aam-facility-indent' ,verified: true},
+                    { label: 'AAM Facility Current Stock', route: '/aam-facility-current-stock',verified: true },
 
                   ]
                 },
@@ -530,7 +541,7 @@ export class MenuServiceService {
           { label: 'Warehouse Stock Details', route: '/stockDetails' },
           { label: 'Field Stock', route: '/field-stock' },
           { label: 'Warehouse Stock-out %', route: '/StockoutSummary' },
-          { label: 'Warehouse Indent Pending', route: '/IndentPendingWHdash' },
+          // { label: 'Warehouse Indent Pending', route: '/IndentPendingWHdash' },
           { label: 'Seasonal Drugs', route: '/SeasonDrugs' },
           { label: 'Near Expiry', route: '/nearExpiry' },
         ],
@@ -707,6 +718,9 @@ export class MenuServiceService {
                 { label: 'Payment Status Insights (Finance)', route: '/PayementStatusInsightsOracle' },
                 { label: 'AAM Near Expiry Monitoring', route: '/aam-near-expiry-monitoring' },
                 { label: 'AMM Facility Monitoring', route: '/amm-facility-monitoring' },
+                { label: 'AAM Facility Performance', route: '/aam-facility-performance' },
+                { label: 'AAM Facility Indent', route: '/aam-facility-indent' },
+                { label: 'AAM Facility Current Stock', route: '/aam-facility-current-stock' },
                 { label: 'Drugs -Pipeline Status (PO Given)', route: '/DrugPipelineStatusPoGiven', verified: true },
                 // { label: 'Expired Items', route: '/Expired-Items-Oracle' },
                 // { label: 'Inter Warehouse Alert Planning', route: '/interwarehousealertplanning' },
@@ -862,6 +876,9 @@ export class MenuServiceService {
                 { label: 'Near Expiry', route: '/Near-Expiry-Oracle' },
                 { label: 'AAM Near Expiry Monitoring', route: '/aam-near-expiry-monitoring' },
                 { label: 'AMM Facility Monitoring', route: '/amm-facility-monitoring' },
+                { label: 'AAM Facility Performance', route: '/aam-facility-performance' },
+                { label: 'AAM Facility Indent', route: '/aam-facility-indent' },
+                { label: 'AAM Facility Current Stock', route: '/aam-facility-current-stock' },
                 { label: 'Drugs -Pipeline Status (PO Given)', route: '/DrugPipelineStatusPoGiven', verified: true },
                 { label: 'Pipeline Status', route: '/PipelineStatusOracle' },
                 { label: 'Warehouse Stock', route: '/Warehouse-Stock-Oracle' },
@@ -1335,6 +1352,8 @@ export class MenuServiceService {
           { label: 'Transport Vehicle Monitoring', route: 'https://dpdmis.in/gmapnew.aspx' },
           { label: 'CGMSC Total Stock', route: 'https://dpdmis.in/DPDMISStock/StockIssue/TotalStock1CGMSCL.aspx' },
           { label: 'CGMSC Warehouse Stock', route: 'https://dpdmis.in/DPDMISStock/Reports/RptWarehouseStockCGMSCL.aspx' },
+          // { label: 'CGMSC Warehouse Stock', route: 'CgmscWarehouseStockPublic' },
+
           { label: 'CGMSC Item Wise Stock', route: 'https://dpdmis.in/DPDMISStock/Reports/DrugWisewarehousesrptCGMSCL.aspx' },
           { label: 'Item Wise Issuance', route: 'https://dpdmis.in/DPDMISStock/FacilityIssue/Cgmsc_Facility_Issue_Summary.aspx' },
           { label: 'Rate Contract Info', route: 'https://dpdmis.in/DPDMISStock/GernalReport/RC_reprot.aspx' },
@@ -1585,6 +1604,9 @@ export class MenuServiceService {
           { label: 'AMM Facility Monitoring', route: '/amm-facility-monitoring' },
           { label: 'AAM Stock Status', route: '/aam-stock-status' },
           { label: 'AAM Near Expiry Monitoring', route: '/aam-near-expiry-monitoring' },
+          { label: 'AAM Facility Performance', route: '/aam-facility-performance' },
+          { label: 'AAM Facility Indent', route: '/aam-facility-indent' },
+          { label: 'AAM Facility Current Stock', route: '/aam-facility-current-stock' },
           
           { label: 'Delivery Performance Insights', route: '/delivery-performance-insights-oracle' },
           { label: 'Warehouse Stock', route: '/Warehouse-Stock-Oracle' },
@@ -1606,23 +1628,26 @@ export class MenuServiceService {
     | 'EquipmentReagent'
     | 'Infrastructure'
     | 'Admin'
-
     | undefined {
-    if (!this.selectedCategory) {
-      // If category is not set in memory, retrieve it from localStorage
-      this.selectedCategory = localStorage.getItem('selectedCategory') as
-        | 'DrugsConsumables'
-        | 'EquipmentReagent'
-        | 'Infrastructure'
-        | 'Admin'
-        | undefined;
-      if (!this.selectedCategory) {
-        const roleName = localStorage.getItem('roleName') || sessionStorage.getItem('roleName');
-        if (roleName === 'DHS' || roleName === 'DHS STORE') {
-          this.selectedCategory = 'DrugsConsumables';
-        }
-      }
+    const storedCategory = localStorage.getItem('selectedCategory') as
+      | 'DrugsConsumables'
+      | 'EquipmentReagent'
+      | 'Infrastructure'
+      | 'Admin'
+      | null;
+
+    if (storedCategory) {
+      this.selectedCategory = storedCategory;
+      return this.selectedCategory;
     }
+
+    const roleName = (localStorage.getItem('roleName') || sessionStorage.getItem('roleName') || '').trim();
+    if (roleName === 'DHS' || roleName === 'DHS STORE') {
+      this.selectedCategory = 'DrugsConsumables';
+      return this.selectedCategory;
+    }
+
+    this.selectedCategory = undefined;
     return this.selectedCategory;
   }
 
@@ -1651,12 +1676,16 @@ export class MenuServiceService {
     submenu?: { label: string; route: string; verified?: boolean }[];
     verified?: boolean;
   }[] {
+    role = (role || '').trim();
     if (role === 'Ayushman Arogya Mandir AAM' || role === 'AAM') {
       return [
         { label: 'Dashboard', route: '/welcome' },
         { label: 'AAM Stock Status', route: '/aam-stock-status' },
         { label: 'AAM Near Expiry Monitoring', route: '/aam-near-expiry-monitoring' },
         { label: 'AMM Facility Monitoring', route: '/amm-facility-monitoring' },
+        { label: 'AAM Facility Performance', route: '/aam-facility-performance' },
+        { label: 'AAM Facility Indent', route: '/aam-facility-indent' },
+        { label: 'AAM Facility Current Stock', route: '/aam-facility-current-stock' },
         { label: 'Delivery Performance Insights', route: '/delivery-performance-insights-oracle'},
         { label: 'Warehouse Stock', route: '/Warehouse-Stock-Oracle' },
       ];
@@ -1690,8 +1719,13 @@ export class MenuServiceService {
 
     if (rolesUsingCategories.includes(role) && roleMenu.categories) {
       const selectedCategory = this.getSelectedCategory();
-      if (selectedCategory && roleMenu.categories[selectedCategory]) {
-        return roleMenu.categories[selectedCategory].map((item) => ({
+      const categoryItems =
+        (selectedCategory && roleMenu.categories[selectedCategory]) ||
+        ((role === 'DHS' || role === 'DHS STORE')
+          ? roleMenu.categories['DrugsConsumables']
+          : undefined);
+      if (categoryItems) {
+        return categoryItems.map((item) => ({
           ...item,
           submenu: item.submenu || this.getSubmenu(item.label), // Add submenu dynamically if needed
         }));

@@ -78,7 +78,8 @@ export class BasicAuthenticationService {
     );
   }
 
-  private readonly INACTIVITY_LIMIT_MS = 15 * 60 * 1000; // 15 Minutes Inactivity Limit (CWE-613)
+  // Excessive Session Timeout Mitigation (CWE-613) - Disabled per user request
+  // private readonly INACTIVITY_LIMIT_MS = 15 * 60 * 1000; // 15 Minutes Inactivity Limit (CWE-613)
 
   // Update last activity timestamp on user interaction or login
   updateLastActivityTime() {
@@ -89,6 +90,8 @@ export class BasicAuthenticationService {
 
   // Check if session has expired due to 15 minutes of inactivity
   isSessionExpired(): boolean {
+    return false; // Session timeout auto-logout disabled per user request
+    /*
     if (!this.isUserLogedIn()) return false;
     const lastActivityStr = sessionStorage.getItem('lastActivityTime');
     if (!lastActivityStr) {
@@ -97,10 +100,13 @@ export class BasicAuthenticationService {
     }
     const lastActivity = Number(lastActivityStr);
     return Date.now() - lastActivity > this.INACTIVITY_LIMIT_MS;
+    */
   }
 
   // Check and handle session timeout. Returns true if expired and handled.
   checkAndHandleSessionTimeout(): boolean {
+    return false; // Session timeout auto-logout disabled per user request
+    /*
     if (this.isUserLogedIn() && this.isSessionExpired()) {
       this.logout();
       Swal.fire({
@@ -115,6 +121,7 @@ export class BasicAuthenticationService {
       return true;
     }
     return false;
+    */
   }
 
   // Register single active session for the account and start heartbeat
@@ -171,14 +178,20 @@ export class BasicAuthenticationService {
 
   // Set role information
   setRole(approle: string) {
-    this.approle = approle;
-    localStorage.setItem('roleName', approle);
+    const normalizedRole = typeof approle === 'string' ? approle.trim() : approle;
+    this.approle = normalizedRole;
+    if (normalizedRole) {
+      localStorage.setItem('roleName', normalizedRole);
+    } else {
+      localStorage.removeItem('roleName');
+    }
   }
 
   // Retrieve role information
   getRole() {
+    const storedRole = this.approle ?? localStorage.getItem('roleName');
     return {
-      roleName: this.approle ?? localStorage.getItem('roleName')
+      roleName: typeof storedRole === 'string' ? storedRole.trim() : storedRole
     };
   }
 
@@ -194,6 +207,7 @@ export class BasicAuthenticationService {
   logout() {
     const userKey = sessionStorage.getItem('activeUserKey') || sessionStorage.getItem('authenticatedUser') || sessionStorage.getItem('userid');
     this.stopSessionHeartbeat();
+    this.approle = null;
 
     if (userKey) {
       localStorage.removeItem('activeSessionToken_' + userKey);

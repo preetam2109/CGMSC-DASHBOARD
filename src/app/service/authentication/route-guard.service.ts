@@ -44,10 +44,10 @@ export class RouteGuardService implements CanActivate {
       return false;
     }
 
-    // Check Excessive Session Timeout Mitigation (CWE-613) - 15 Minutes Inactivity Limit
-    if (this.loginService.checkAndHandleSessionTimeout()) {
-      return false;
-    }
+    // Check Excessive Session Timeout Mitigation (CWE-613) - Disabled per user request
+    // if (this.loginService.checkAndHandleSessionTimeout()) {
+    //   return false;
+    // }
 
     // Validate Concurrent Login (CWE-287) - Disabled per user request
     // if (!this.loginService.isSessionValid()) {
@@ -55,7 +55,7 @@ export class RouteGuardService implements CanActivate {
     // }
 
     // Retrieve the user's role from the authentication service
-    const userRole = this.loginService.getRole().roleName;
+    const userRole = (this.loginService.getRole().roleName || '').trim();
 
     // Get the allowed roles from the route data
     const allowedRoles = route.data['allowedRoles'] as string[];
