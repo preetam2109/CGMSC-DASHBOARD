@@ -1,0 +1,7 @@
+{
+  "/ws_stock": {
+    "target": "https://cgmsc.gov.in",
+    "secure": false,
+    "changeOrigin": true
+  }
+}

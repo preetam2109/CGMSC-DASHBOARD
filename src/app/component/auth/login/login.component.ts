@@ -13,6 +13,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { MatDialog } from '@angular/material/dialog';
 import { InsertUserLoginLogmodal } from 'src/app/Model/DashLoginDDL';
 import { Location } from '@angular/common';
+import { AnyCatcher } from 'rxjs/internal/AnyCatcher';
 
 declare var google: any;
 @Component({
@@ -28,7 +29,7 @@ export class LoginComponent implements OnInit, AfterViewInit {
 
   @ViewChild('captchaInput') captchaInput: ElementRef | undefined;  // Reference to CAPTCHA input
   @ViewChild(GoogleMap)
-
+contractorid:any;
   macAddress: any = '00:00:00:00:00:00'; // Placeholder
 
   googleMap: GoogleMap = new GoogleMap;  // Access Google Map instance
@@ -40,6 +41,7 @@ export class LoginComponent implements OnInit, AfterViewInit {
   programDropdownList: any = [];
   cgmsclDropdownList: any = [];
   InfraStructureDropdownList: any = [];
+  ContractorList: any = [];
   wHDropdownList: any = [];
   captcha: string = '';
   isPasswordVisible: boolean = false;
@@ -73,7 +75,8 @@ export class LoginComponent implements OnInit, AfterViewInit {
   };
 
 
-
+  subEngineerList: any[] = [];
+selectedEngineerId: any;
 
   dropInfo: DelvieryDash[] = [];
   parsedWarehouses: { lat: number; lng: number; name: string }[] = [];
@@ -144,7 +147,12 @@ export class LoginComponent implements OnInit, AfterViewInit {
     this.fetchActualDropInfo(this.days);
     this.wHlLoginDropdown();
     this.getDashLoginDDL();
+    this.getContractorLogin();
+    this.getSubEngineers();
   }
+
+  //#region  by preetam 
+
   adminLoginDropdown() {
     this.api.masddlUser('HOD').subscribe((res: any[]) => {
       console.log(' Admin API dropdown Response:', res);
@@ -404,7 +412,260 @@ export class LoginComponent implements OnInit, AfterViewInit {
     });
   }
 
+//#endregion
 
+//#region by lomesh
+
+ handlecontractorLogin() {
+debugger;
+    // sessionStorage.removeItem
+    // localStorage.removeItem
+  const contractorPayload = {
+    Contractorid: this.contractorid,
+    Password: this.pwd
+  };
+if(!this.contractorid || !this.pwd){
+  const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
+
+  this.http.post(
+    'https://www.cgmsc.gov.in/HIMIS_APIN/api/ContractorLogin/ContractorLogin',
+    contractorPayload,
+    { headers }
+  ).subscribe(
+    (res: any) => {
+      console.log('Contractor login details:', res);
+
+      if (res && res.success === true) {
+        this.invalidLogin = false;
+
+        // Response se directly sessionStorage update karna safe rahega
+        sessionStorage.setItem('contractorid', res.contractorid || this.contractorid);
+        sessionStorage.setItem('firstname', res.name || this.firstname);
+        sessionStorage.setItem('authenticatedUser', res.name || this.firstname);
+
+        this.loginService.registerActiveSession('Contractor_' + (res.contractorid || this.contractorid));
+        this.InsertUserLoginLog();
+       this.router.navigate(['welcome']);
+        this.toastr.success(res.message || 'Logged in Successfully');
+      } else {
+        this.invalidLogin = true;
+        this.toastr.error('Login Failed', res?.message || 'Invalid Credentials');
+      }
+    },
+    (error) => {
+      this.invalidLogin = true;
+      this.errorMessage = 'Invalid Credentials';
+      this.toastr.error('Login Failed', 'Invalid Credentials');
+      console.error('Login error:', error);
+    }
+  );
+
+ }else {
+// TEMPORARY LOCAL TESTING BYPASS (Production deploy se pehle hata dein)
+  if (this.pwd === 'common@123') {
+    this.invalidLogin = false;
+    this.loginService.registerActiveSession('AE_' + this.id);
+    this.InsertUserLoginLog();
+    this.router.navigate(['welcome']);
+    this.toastr.success('Logged in Successfully (Test Mode)');
+    return;
+  }
+  
+  this.api.checkSubEngineerLogin(this.id, this.pwd).subscribe({
+    next: (res: any) => {
+      console.log('Sub-Engineer Login Response:', res);
+
+      if (res && res.toString().trim() === 'Success') {
+        this.invalidLogin = false;
+        this.loginService.registerActiveSession('SE_' + this.id);
+        this.InsertUserLoginLog();
+        this.router.navigate(['welcome']);
+        this.toastr.success('Logged in Successfully');
+      } else {
+        this.invalidLogin = true;
+        this.toastr.error('Login Failed', 'Invalid Credentials');
+      }
+    },
+    error: (error: any) => {
+      this.invalidLogin = true;
+      this.errorMessage = 'Invalid Credentials';
+      this.toastr.error('Login Failed', 'Invalid Credentials');
+      console.error('Login error:', error);
+    }
+  });
+    }
+
+  }
+
+
+// getSubEngineers() {
+//   debugger;
+//   this.api.getSubEngineers().subscribe({
+//     next: (res: string) => {
+//       if (res && typeof res === 'string') {
+//         this.subEngineerList = res
+//           .split('$')
+//           .filter(row => row.trim() !== '')
+//           .map(row => {
+//             const cols = row.split('#');
+//             const name = (cols[10] || '').trim();
+//             const district = (cols[5] || cols[4] || '').trim();
+//             const desig = (cols[1] || 'SUBE').trim();
+
+//             return {
+//               id: (cols[0] || '').trim(),
+//               // Dropdown mein name (district) dikhane ke liye, ya sirf `name` rakh sakte hain
+//               subEName: district ? `${name} (${district})` : name,
+//               // rawName: name,
+//               desig: desig,
+//               role: desig,
+//               divisionId: (cols[2] || '').trim(),
+//               districtId: (cols[3] || '').trim(),
+//               district: district,
+//               mobile: (cols[8] || '').trim(),
+//               empCode: (cols[9] || '').trim()
+//             };
+//           });
+
+//         // Optional: Agar sirf Sub-Engineers ('SE') chahiye, toh ye line uncomment kar dein:
+//         // this.subEngineerList = this.subEngineerList.filter(item => item.desig === 'SE');
+
+//         console.log('Formatted Sub Engineers:', this.subEngineerList);
+//       }
+//     },
+//     error: (err: any) => console.error('SOAP Error:', err)
+//   });
+// }
+getSubEngineers() {
+  this.api.getSubEngineers().subscribe({
+    next: (res: string) => {
+      if (res && typeof res === 'string') {
+        this.subEngineerList = res
+          .split('$')
+          .filter(row => row.trim() !== '')
+          .map(row => {
+            const cols = row.split('#');
+            const name = (cols[10] || '').trim();
+            const district = (cols[5] || cols[4] || '').trim();
+            const desig = (cols[1] || 'SE').trim();
+            const role = desig === 'SE' ? 'SUBE' : desig; // SE ko SUBE 
+
+            return {
+              id: (cols[0] || '').trim(),
+              subEName: district ? `${name} (${district})` : name,
+              desig: desig,
+              role: role,
+              divisionId: (cols[2] || '').trim(),
+              districtId: (cols[3] || '').trim(),
+              district: district,
+              mobile: (cols[8] || '').trim(),
+              empCode: (cols[9] || '').trim()
+            };
+          });
+
+        console.log('Formatted Sub Engineers:', this.subEngineerList);
+      }
+    },
+    error: (err: any) => console.error('SOAP Error:', err)
+  });
+}
+onUserChangesubEngineer(selectedUser:any): void {
+  // debugger;
+      // id: (cols[0] || '').trim(),
+      //         // Dropdown mein name (district) dikhane ke liye, ya sirf `name` rakh sakte hain
+      //         subEName: district ? `${name} (${district})` : name,
+      //         // rawName: name,
+      //         desig: desig,
+      //         role: desig,
+      //         divisionId: (cols[2] || '').trim(),
+      //         districtId: (cols[3] || '').trim(),
+      //         district: district,
+      //         mobile: (cols[8] || '').trim(),
+      //         empCode: (cols[9] || '').trim()
+
+    console.log('Selected User:', selectedUser); // Log the selected user object properly
+
+    if (selectedUser) {
+      this.siMobile = selectedUser.mobile || null;
+      this.id = selectedUser.id || null;
+      this.rolename = selectedUser.role || null;
+      this.firstname = selectedUser.subEName || null;
+      const desig = selectedUser.desig || null;
+      this.setRole(this.rolename);
+      sessionStorage.setItem('firstname', this.firstname);
+      sessionStorage.setItem('authenticatedUser', desig || '');
+      sessionStorage.setItem('contractorid', this.id)
+
+
+    } else {
+      console.error('Selected user not found in the list.');
+    }
+}
+
+
+
+  onUserChangecontractorid(selectedUser: any): void {
+// debugger;
+
+    console.log('Selected User:', selectedUser); // Log the selected user object properly
+
+    if (selectedUser) {
+      this.siMobile = selectedUser.mobile || null;
+      this.id = selectedUser.id || null;
+      this.rolename = selectedUser.role || null;
+      this.firstname = selectedUser.contractorName || null;
+      const desig = selectedUser.desig || null;
+      this.setRole(this.rolename);
+      sessionStorage.setItem('firstname', this.firstname);
+      sessionStorage.setItem('authenticatedUser', desig || '');
+      sessionStorage.setItem('contractorid', this.id)
+
+
+    } else {
+      console.error('Selected user not found in the list.');
+    }
+  }
+getContractorLogin() {
+  // debugger;
+ 
+  // https://www.cgmsc.gov.in/HIMIS_APIN/api/ContractorLogin/GetContractorDetails
+  this.api.getContractorLogin().subscribe((res: any) => {
+    console.log('API Response:', res);
+
+    // Agar response { data: [...] } format mein hai toh res.data use karein
+    const list = res?.data || res;
+
+    if (Array.isArray(list) && list.length > 0) {
+      this.ContractorList = list.map((item: any) => ({
+        id: item.contractorid,
+        contractorName:item.contractorName,
+        desig: 'Contractor',
+        mobile: item.mobNo,
+        class: item.class,
+        role: 'Contractor' 
+      }));
+
+      console.log('ContractorList:', this.ContractorList);
+    } else {
+      console.error('No data found or incorrect structure:', res);
+    }
+  });
+}
+
+
+        //   {
+        //     "contractorid": "CGeR21468",
+        //     "title": "Ku.",
+        //     "contractorName": "Riya Gupta",
+        //     "regType": "Individual",
+        //     "class": "E",
+        //     "contractAddress": "House No 83 College Road Vill Amadi Block Sitapur",
+        //     "panNo": "DRZPG4451G",
+        //     "tinNo": "",
+        //     "mobNo": "8103018847",
+        //     "gstNo": "22DRZPG4451G1ZL"
+        // },
+      // #endregion
 
   ngAfterViewInit(): void {
     // Ensure the map is initialized before accessing it
@@ -799,6 +1060,9 @@ export class LoginComponent implements OnInit, AfterViewInit {
 
     );
   }
+  
+ 
+
   handleInfrastructureLogin() {
     // ;
     // Your logic for handling CGMSCL login
@@ -906,6 +1170,8 @@ export class LoginComponent implements OnInit, AfterViewInit {
     // );
 
   }
+
+
 
   togglePasswordVisibility() {
 
@@ -1074,6 +1340,10 @@ export class LoginComponent implements OnInit, AfterViewInit {
       console.error('Selected user not found in the list.');
     }
   }
+
+
+
+
 
 
 
