@@ -107,13 +107,13 @@
                           <i style="color:rgb(250, 22, 41)" class="bi bi-hand-index-thumb-fill"></i>
                         </a>
                       </li>
-                      <li style="color: blue;">
+                      <!-- <li style="color: blue;">
 
                         <a style="cursor: pointer;" target="_blank" (click)="setRolePublic('Infrastructure_Public')">
                           Infrastructure
                           <i style="color:rgb(250, 22, 41)" class="bi bi-hand-index-thumb-fill"></i>
                         </a>
-                      </li>
+                      </li> -->
                       <li style="color: blue;">
 
                         <a style="cursor: pointer;" target="_blank" (click)="setRolePublic('RunningWorkMapPublicView')">
@@ -547,6 +547,14 @@
                   <button class="nav-link" id="program-tab" data-bs-toggle="tab" data-bs-target="#program"
                     type="button" role="tab" aria-controls="program" aria-selected="false">Program</button>
                 </li>
+                <!-- <li class="nav-item" role="presentation">
+                  <button class="nav-link" id="contractor-tab" data-bs-toggle="tab" data-bs-target="#contractor"
+                    type="button" role="tab" aria-controls="contractor" aria-selected="false">Contractor</button>
+                </li> -->
+                <li class="nav-item" role="presentation">
+                  <button class="nav-link" id="sub-engineers-tab" data-bs-toggle="tab" data-bs-target="#sub-engineers"
+                    type="button" role="tab" aria-controls="sub-engineers" aria-selected="false">Sub Engineers</button>
+                </li>
               </ul>
             </div>
             <div class="card-body tab-content" id="loginTabsContent">
@@ -794,6 +802,95 @@
                     <!-- Validation message for engineer selection -->
                     <div *ngIf="idField.invalid && (idField.dirty || idField.touched)" class="text-danger">
                       Please select an engineer.
+                    </div>
+                  </div>
+                  <div class="mb-3">
+
+                    <label for="pwd" class="form-label">Password</label>
+                    <div class="input-group">
+                      <span class="input-group-text bg-light">
+                        <i class="fas fa-user"></i>
+                      </span>
+                      <input [type]="isPasswordVisible ? 'text' : 'password'" type="password" class="form-control"
+                        id="pwd" name="pwd" [(ngModel)]="pwd" #pwdField="ngModel" required>
+                      <i class="fa" [ngClass]="isPasswordVisible ? 'fa-eye-slash' : 'fa-eye'" (click)="togglePassword()"
+                        style="position: absolute; right: 20px; top: 160px; cursor: pointer;">
+                      </i>
+                    </div>
+                    <!-- Validation message for password -->
+                    <div *ngIf="pwdField.invalid && (pwdField.dirty || pwdField.touched)" class="text-danger">
+                      Password is required.
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-success w-100"
+                    [disabled]="infrastructureForm.invalid">Login</button>
+                </form>
+
+              </div>
+              <div class="tab-pane fade" id="contractor" role="tabpanel" aria-labelledby="contractor-tab">
+                <form #infrastructureForm="ngForm" (ngSubmit)="infrastructureForm.valid && handlecontractorLogin()">
+                  <div class="mb-3">
+                    <div class="input-group">
+                      <span class="input-group-text bg-light">
+                        <i class="fas fa-user"></i>
+                      </span>
+                      <ng-select [items]="ContractorList" bindLabel="contractorName" bindValue="id" [(ngModel)]="id"
+                        (change)="onUserChangecontractorid($event)" name="id" #idField="ngModel"
+                        [placeholder]="!id ? 'Select Contractor' : ''" [searchable]="true" [clearable]="true"
+                        [appendTo]="'body'" required class="form-control">
+
+                      </ng-select>
+                    </div>
+                   
+                  
+                    <!-- Validation message for engineer selection -->
+                    <div *ngIf="idField.invalid && (idField.dirty || idField.touched)" class="text-danger">
+                      Please select an contractor.
+                    </div>
+                  </div>
+                  <div class="mb-3">
+
+                    <label for="pwd" class="form-label">Password</label>
+                    <div class="input-group">
+                      <span class="input-group-text bg-light">
+                        <i class="fas fa-user"></i>
+                      </span>
+                      <input [type]="isPasswordVisible ? 'text' : 'password'" type="password" class="form-control"
+                        id="pwd" name="pwd" [(ngModel)]="pwd" #pwdField="ngModel" required>
+                      <i class="fa" [ngClass]="isPasswordVisible ? 'fa-eye-slash' : 'fa-eye'" (click)="togglePassword()"
+                        style="position: absolute; right: 20px; top: 160px; cursor: pointer;">
+                      </i>
+                    </div>
+                    <!-- Validation message for password -->
+                    <div *ngIf="pwdField.invalid && (pwdField.dirty || pwdField.touched)" class="text-danger">
+                      Password is required.
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-success w-100"
+                    [disabled]="infrastructureForm.invalid">Login</button>
+                </form>
+
+              </div>
+               <div class="tab-pane fade" id="sub-engineers" role="tabpanel" aria-labelledby="sub-engineers-tab">
+                <form #infrastructureForm="ngForm" (ngSubmit)="infrastructureForm.valid && handlecontractorLogin()">
+                  <div class="mb-3">
+                    <div class="input-group">
+                      <span class="input-group-text bg-light">
+                        <i class="fas fa-user"></i>
+                      </span>
+                    
+                      <ng-select [items]="subEngineerList" bindLabel="subEName" bindValue="id" [(ngModel)]="id"
+                        (change)="onUserChangesubEngineer($event)" name="id" #idField="ngModel"
+                        [placeholder]="!id ? 'Select Sub Engineer' : ''" [searchable]="true" [clearable]="true"
+                        [appendTo]="'body'" required class="form-control">
+
+                      </ng-select>
+                    </div>
+                   
+                  
+                    <!-- Validation message for engineer selection -->
+                    <div *ngIf="idField.invalid && (idField.dirty || idField.touched)" class="text-danger">
+                      Please select an Sub Engineer.
                     </div>
                   </div>
                   <div class="mb-3">

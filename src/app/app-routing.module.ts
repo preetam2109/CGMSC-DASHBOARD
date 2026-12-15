@@ -241,7 +241,7 @@ const routes: Routes = [
   { path: 'home', component: CategorySelectionComponent, canActivate: [RouteGuardService] },
 
   // MD routes
-  { path: 'welcome', component: HomeComponent, canActivate: [RouteGuardService], data: { allowedRoles: ['SEC1', 'Finance Consultant', 'Chairman', 'DHS', 'DHS STORE', 'DHSP01', 'DHS Program', 'Ayushman Arogya Mandir AAM', 'AAM', 'CME', 'DME1', 'Collector', 'Warehouse', 'SE', 'HO_Infra', 'Division', 'DM PO', 'SSO', 'Logi Cell'] } },
+  { path: 'welcome', component: HomeComponent, canActivate: [RouteGuardService], data: { allowedRoles: ['SEC1', 'Finance Consultant', 'Chairman', 'DHS', 'DHS STORE', 'DHSP01', 'DHS Program', 'Ayushman Arogya Mandir AAM', 'AAM', 'CME', 'DME1', 'Collector', 'Warehouse', 'SE', 'HO_Infra', 'Division', 'DM PO', 'SSO', 'Logi Cell','SUBE','AE'] } },
   { path: 'dhsdash', component: DhsdashComponent, canActivate: [RouteGuardService], data: { allowedRoles: ['SEC1', 'Chairman', 'DHS', 'DHS STORE', 'CME', 'DME1', 'Collector', 'Warehouse', 'SE', 'HO_Infra', 'Division', 'DM PO', 'SSO', 'Logi Cell'] } },
   { path: 'facility-stock-status', component: FacilityStockStatus, canActivate: [RouteGuardService], data: { allowedRoles: ['SEC1', 'Chairman', 'DHS', 'DHS STORE', 'CME', 'DME1', 'Collector', 'Warehouse', 'SE', 'HO_Infra', 'Division', 'DM PO', 'SSO', 'Logi Cell'] } },
   { path: 'dhs-stock-availability-monitoring', component: DHSStockAvailabilityAndMonitoring, canActivate: [RouteGuardService], data: { allowedRoles: ['SEC1', 'Chairman', 'DHS', 'DHS STORE', 'CME', 'DME1', 'Collector', 'Warehouse', 'SE', 'HO_Infra', 'Division', 'DM PO', 'SSO', 'Logi Cell'] } },

@@ -1,4 +1,4 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Districts } from '../Model/Districts';
 import { Complaints } from '../Model/Complaints';
@@ -8,7 +8,7 @@ import { dispatchPendingSummary } from '../Model/DispatchPendingSummary';
 import { dispatchPending } from '../Model/dispatchPending';
 import { ReceiptPendingSummary } from '../Model/ReceiptPendingSummary';
 import { ReceiptPending } from '../Model/ReceiptPending';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { DhsSummary } from '../Model/DhsSummary';
 import { DHSDetailsItemWise } from '../Model/DHSDetailsItemWise';
 import { DPDMISSupemdSummary } from '../Model/DPDMISSupemdSummary';
@@ -126,7 +126,8 @@ import { BehaviorSubject } from 'rxjs';
 })
 export class ApiService {
   // private apiUrl = 'https://cgmsc.gov.in/HIMIS_APIN/api';
-
+// private soapbaseUrl = 'https://cgmsc.gov.in/ws_stock/Service.asmx';
+private soapbaseUrl = '/ws_stock/Service.asmx';
   // private apiUrl = 'https://www.cgmsc.gov.in/HIMIS_APIN/api';
   private apiUrlEMS = 'https://cgmsc.gov.in/emsapi/api/';
 
@@ -162,6 +163,89 @@ export class ApiService {
 
   return this.http.get(this.apiUrlEMS + url, options);
 }
+
+//#region soap Sub-Engineer API 
+
+  // 1. Sub-Engineer Dropdown List (filllogin)
+  getSubEngineers() {
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/x-www-form-urlencoded'
+    });
+
+    // Agar filllogin koi parameter leta hai toh HttpParams mein add karein, warna empty string '' bhejein
+    const body = new HttpParams().toString();
+
+    return this.http.post(`${this.soapbaseUrl}/filllogin`, body, {
+      headers,
+      responseType: 'text'
+    }).pipe(
+      map((xmlRes: string) => this.parseXmlResponse(xmlRes))
+    );
+  }
+
+  // 2. Sub-Engineer Login (CheckLogin)
+
+  checkSubEngineerLogin(userId: string, password: string) {
+  const headers = new HttpHeaders({
+    'Content-Type': 'application/x-www-form-urlencoded'
+  });
+
+  const body = new HttpParams()
+    .set('userid', userId)
+    .set('password', password)
+    .set('imei', '')
+    .set('simno', '')
+    .toString();
+
+  return this.http.post(`${this.soapbaseUrl}/CheckLogin`, body, {
+    headers,
+    responseType: 'text'
+  }).pipe(
+    map((xmlRes: string) => this.parseXmlResponse(xmlRes))
+  );
+}
+  // checkSubEngineerLogin(userId: string, password: string) {
+  //   const headers = new HttpHeaders({
+  //     'Content-Type': 'application/x-www-form-urlencoded'
+  //   });
+
+  //   // NOTE: CheckLogin page par click karke exact parameter names verify kar lein
+  //   const body = new HttpParams()
+  //     .set('userid', userId)
+  //     .set('pwd', password)
+  //     .toString();
+
+  //   return this.http.post(`${this.soapbaseUrl}/CheckLogin`, body, {
+  //     headers,
+  //     responseType: 'text'
+  //   }).pipe(
+  //     map((xmlRes: string) => this.parseXmlResponse(xmlRes))
+  //   );
+  // }
+
+  // XML response ko JSON/Text mein convert karne ka helper
+  private parseXmlResponse(xmlStr: string): any {
+    const parser = new DOMParser();
+    const xmlDoc = parser.parseFromString(xmlStr, 'text/xml');
+    const stringNode = xmlDoc.getElementsByTagName('string')[0];
+
+    if (stringNode && stringNode.textContent) {
+      try {
+        // Agar XML ke andar JSON string aayi ho (ASMX mein bahut common hai)
+        return JSON.parse(stringNode.textContent);
+      } catch {
+        return stringNode.textContent;
+      }
+    }
+    return xmlStr;
+  }
+
+// #endregion
+
+
+
+
+
 
 
   KPIFacilityDetai(distId: any) {
@@ -709,6 +793,13 @@ export class ApiService {
   }
 
 
+  getContractorLogin() {
+
+    // https://www.cgmsc.gov.in/HIMIS_APIN/api/ContractorLogin/GetContractorDetails
+    // return this.http.get<DashLoginDDL[]>(`https://cgmsc.gov.in/HIMIS_APIN/api/Work/getDashLoginDDL`);
+
+    return this.http.get<any[]>(`https://www.cgmsc.gov.in/HIMIS_APIN/api/ContractorLogin/GetContractorDetails`);
+  }
   getDashLoginDDL() {
 
 
