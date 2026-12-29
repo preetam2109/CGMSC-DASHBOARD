@@ -1,0 +1,131 @@
+
+<div class="performance-container">
+
+  <!-- HEADER -->
+  <div class="report-header">
+    <h1>AAM Facility Coverage &amp; Stock Utilization</h1>
+  </div>
+
+  <!-- REFRESH INFORMATION -->
+  <div class="refresh-bar">
+    <span *ngIf="lastUpdated">
+      Last Updated: {{ lastUpdated | date:'dd-MM-yyyy h:mm a' }}
+    </span>
+
+    <span *ngIf="loading" class="loading-text">
+      Loading data...
+    </span>
+
+    <button
+      type="button"
+      class="refresh-btn"
+      (click)="refreshData()"
+      [disabled]="loading">
+      Refresh
+    </button>
+  </div>
+
+  <!-- ERROR MESSAGE -->
+  <div class="error-message" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <!-- KPI CARDS -->
+  <div class="kpi-grid">
+
+    <div class="kpi-card">
+      <h3>Total AAM Facilities</h3>
+      <div class="kpi-value">
+        {{ totalFacilities | number }}
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <h3>Opening Stock Entered</h3>
+      <div class="kpi-value">
+        {{ totalOpeningStock | number }}
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <h3>Indent to Warehouse</h3>
+      <div class="kpi-value">
+        {{ totalIndentWarehouse | number }}
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <h3>Warehouse Receipts</h3>
+      <div class="kpi-value">
+        {{ totalWarehouseReceipts | number }}
+      </div>
+    </div>
+
+  </div>
+
+  <!-- DISTRICT TABLE -->
+  <div class="table-container">
+
+    <div class="table-header">
+      <h2>AAM District-wise Stock Monitoring</h2>
+
+      <button
+        type="button"
+        class="export-btn"
+        (click)="exportToExcel()"
+        [disabled]="loading || districtData.length === 0">
+        Export Excel
+      </button>
+    </div>
+
+    <div class="table-responsive">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>S.No.</th>
+                    <th>District</th>
+                    <th>No. of AAM/SHC Facilities</th>
+                    <th>No. of AAM Opening Stock Entered</th>
+                    <th>No. of AAM Indent to Warehouse</th>
+                    <th>No. of AAM Received from Warehouse</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr *ngFor="let item of districtData; let i = index">
+                    <td>{{ i + 1 }}</td>
+                    <td class="district-name">
+                        {{ item.districtname }}
+                    </td>
+                    <td>{{ item.nooffac | number }}</td>
+                    <td>{{ item.noofop | number }}</td>
+                    <td>{{ item.nosindentwh | number }}</td>
+                    <td>{{ item.nosfacilityreceipt | number }}</td>
+                </tr>
+
+                <tr *ngIf="!loading && districtData.length === 0">
+                    <td colspan="6" class="no-data">
+                        No records available
+                    </td>
+                </tr>
+
+            </tbody>
+
+            <tfoot>
+                <tr class="total-row">
+                    <td colspan="2">TOTAL</td>
+                    <td>{{ tableTotals.facilities | number }}</td>
+                    <td>{{ tableTotals.openingStock | number }}</td>
+                    <td>{{ tableTotals.indentWarehouse | number }}</td>
+                    <td>{{ tableTotals.warehouseReceipts | number }}</td>
+                </tr>
+            </tfoot>
+
+        </table>
+
+    </div>
+  </div>
+
+</div>

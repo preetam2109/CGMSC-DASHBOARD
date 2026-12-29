@@ -223,6 +223,12 @@ import { DeliveryPerformanceInsights } from './component/ORACLE-DASHBOARD/delive
 import { DrugsPipelineStatusPOGiven } from './component/ORACLE-DASHBOARD/drugs-pipeline-status-po-given/drugs-pipeline-status-po-given';
 import { RunningWorkMap } from './component/Infrastructure-Components/running-work-map/running-work-map';
 import { OpeningBalanceRpoComponent } from './component/opening-balance-rpo/opening-balance-rpo.component';
+import { Aamfacilityperformance } from './component/ORACLE-DASHBOARD/aamfacilityperformance/aamfacilityperformance';
+import { AamFacilityIndentComponent } from './component/ORACLE-DASHBOARD/aamfacilityindent/aam-facility-indent.component';
+import { AamFacilityStockPositionComponent } from './component/ORACLE-DASHBOARD/aam-facility-stock-position/aam-facility-stock-position.component';
+import { DhsNonAamFacilitiesDeliveryReceipt } from './component/ORACLE-DASHBOARD/dhs-non-aam-facilities-delivery-receipt/dhs-non-aam-facilities-delivery-receipt';
+import { DhsAamShcFacilitiesDeliveryReceipt } from './component/ORACLE-DASHBOARD/dhs-aam-shc-facilities-delivery-receipt/dhs-aam-shc-facilities-delivery-receipt';
+import { AnnualIndentVsWarehouseStock } from './component/ORACLE-DASHBOARD/annual-indent-vs-warehouse-stock/annual-indent-vs-warehouse-stock';
 // import { ConversationHodCgmscComponent } from './component/tender-status /conversation-hod-cgmsc/conversation-hod-cgmsc.component';
 // import { TenderStatusDashComponent } from './component/tender-status /tender-status-dash/tender-status-dash.component';
 
@@ -537,6 +543,13 @@ const routes: Routes = [
   { path: 'DrugPipelineStatusPoGiven', component: DrugsPipelineStatusPOGiven, canActivate: [RouteGuardService], data: { allowedRoles: ['Chairman', 'GM Finance', 'SSO', 'SE', 'DHS', 'DHS STORE', 'SEC1', 'CME', 'DME1', 'DM PO', 'Tenders', 'SMIT', 'SM IT'] } },
   { path: 'RunningWorkMap', component: RunningWorkMap, canActivate: [RouteGuardService], data: { allowedRoles: ['Chairman', 'GM Finance', 'SSO', 'SE', 'HO_Infra', 'DHS', 'DHS STORE', 'SEC1', 'Chairman', 'CME', 'DME1', 'Warehouse', 'DM PO', 'QC', 'QC2', 'Tenders', 'Division'] } },
   { path: 'drug-pipeline-status-po-given', redirectTo: 'DrugPipelineStatusPoGiven', pathMatch: 'full' },
+  { path: 'aamfacilityperformance', component: Aamfacilityperformance , canActivate: [RouteGuardService], data: { allowedRoles: ['SEC1','DHS', 'DHS STORE', 'Ayushman Arogya Mandir AAM', 'AAM'] } },
+  { path: 'aamfacilityindent', component: AamFacilityIndentComponent, canActivate: [RouteGuardService], data: { allowedRoles: ['SEC1', 'Chairman', 'DHS', 'DHS STORE', 'DHSP01', 'DHS Program', 'Ayushman Arogya Mandir AAM', 'AAM'] } },
+  { path: 'aam-facility-stock-position', component: AamFacilityStockPositionComponent, canActivate: [RouteGuardService], data: { allowedRoles: ['SEC1', 'Chairman', 'DHS', 'DHS STORE', 'DHSP01', 'DHS Program', 'Ayushman Arogya Mandir AAM', 'AAM'] } },
+  { path: 'dhs-non-aam-facilities-delivery-receipt', component: DhsNonAamFacilitiesDeliveryReceipt, canActivate: [RouteGuardService], data: { allowedRoles: ['SEC1', 'SMIT', 'SM IT', 'Ayushman Arogya Mandir AAM', 'AAM'] } },
+  { path: 'dhs-aam-shc-facilities-delivery-receipt', component: DhsAamShcFacilitiesDeliveryReceipt, canActivate: [RouteGuardService], data: { allowedRoles: ['SEC1', 'SMIT', 'SM IT', 'Ayushman Arogya Mandir AAM', 'AAM'] } },
+  { path: 'annual-indent-vs-warehouse-stock', component: AnnualIndentVsWarehouseStock, canActivate: [RouteGuardService], data: { allowedRoles: ['SEC1', 'SMIT', 'SM IT'] } },
+
 
 
 
@@ -560,6 +573,7 @@ const routes: Routes = [
   { path: 'Handovers', component: HandoverComponent },
   { path: 'LandIssues', component: LandIssueComponent },
   { path: 'DivisionsProgress', component: DivisionProgressComponent },
+  
 
 
 

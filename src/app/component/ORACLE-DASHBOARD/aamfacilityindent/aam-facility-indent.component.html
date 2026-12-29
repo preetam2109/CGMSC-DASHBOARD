@@ -1,0 +1,188 @@
+<div class="dashboard-container">
+
+    <!-- HEADER -->
+    <div class="dashboard-header">
+        <h1>AAM Facility Indent &amp; Supply Performance</h1>
+    </div>
+
+    <!-- REFRESH INFORMATION -->
+    <div class="refresh-bar">
+
+        <span *ngIf="lastUpdated">
+            Last Updated:
+            {{ lastUpdated | date:'dd/MM/yyyy h:mm a' }}
+        </span>
+
+        <span *ngIf="loading" class="loading-text">
+            Loading data...
+        </span>
+
+        <button type="button" class="refresh-btn" (click)="refreshData()" [disabled]="loading">
+            Refresh
+        </button>
+
+    </div>
+
+    <div class="error-message" *ngIf="errorMessage">
+        {{ errorMessage }}
+    </div>
+
+    <!-- FILTER SECTION -->
+    <div class="filter-card">
+
+        <div class="filter-heading">
+            <h3>Dashboard Filters</h3>
+        </div>
+
+        <div class="filter-grid">
+
+            <div class="filter-group">
+                <label>District</label>
+
+                <select [(ngModel)]="selectedDistrict" (ngModelChange)="updateFacilities()">
+
+                    <option value="">All Districts</option>
+
+                    <option *ngFor="let d of districts" [value]="d.id">
+                        {{ d.name }}
+                    </option>
+
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Facility</label>
+
+                <select [(ngModel)]="selectedFacility" (ngModelChange)="applyFilters()">
+
+                    <option value="">All Facilities</option>
+
+                    <option *ngFor="let f of facilities" [value]="f.id">
+                        {{ f.name }}
+                    </option>
+
+                </select>
+            </div>
+
+            <div class="filter-actions">
+                <button type="button" class="reset-btn" (click)="resetFilters()">
+                    Reset Filters
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- KPI SECTION -->
+    <div class="kpi-grid">
+
+        <div class="kpi-card kpi-blue">
+            <div class="kpi-icon">🏥</div>
+            <div class="kpi-label">Total Facilities</div>
+            <div class="kpi-value">{{ totalFacilities | number }}</div>
+        </div>
+
+        <div class="kpi-card kpi-purple">
+            <div class="kpi-icon">📦</div>
+            <div class="kpi-label">Opening Stock Drugs</div>
+            <div class="kpi-value">{{ openingStockDrugs | number }}</div>
+        </div>
+
+        <div class="kpi-card kpi-orange">
+            <div class="kpi-icon">📋</div>
+            <div class="kpi-label">Total Indents</div>
+            <div class="kpi-value">{{ totalIndents | number }}</div>
+        </div>
+
+        <div class="kpi-card kpi-cyan">
+            <div class="kpi-icon">📑</div>
+            <div class="kpi-label">Items Indented</div>
+            <div class="kpi-value">{{ itemsIndented | number }}</div>
+        </div>
+
+        <div class="kpi-card kpi-green">
+            <div class="kpi-icon">🚚</div>
+            <div class="kpi-label">Total Receipts</div>
+            <div class="kpi-value">{{ totalReceipts | number }}</div>
+        </div>
+
+        <div class="kpi-card kpi-red">
+            <div class="kpi-icon">📥</div>
+            <div class="kpi-label">Items Received</div>
+            <div class="kpi-value">{{ itemsReceived | number }}</div>
+        </div>
+
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-card">
+
+        <div class="table-header">
+
+            <h3>District-wise Facility &amp; Indent Details</h3>
+
+            <div class="table-actions">
+                <span class="record-count">
+                    Total Records: {{ filteredData.length | number }}
+                </span>
+
+                <button type="button" class="export-btn" (click)="exportToExcel()"
+                    [disabled]="loading || filteredData.length === 0">
+                    Export Excel
+                </button>
+            </div>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th class="col-center">S. No.</th>
+                        <th>District</th>
+                        <th>Facility</th>
+                        <th class="col-center">Opening Stock Drugs</th>
+                        <th class="col-center">Indents</th>
+                        <th class="col-center">Items Indented</th>
+                        <th class="col-center">Receipts</th>
+                        <th class="col-center">Items Received</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr *ngFor="let row of filteredData; let i = index; trackBy: trackByFacility">
+
+                        <td class="col-center">{{ i + 1 }}</td>
+                        <td>{{ row.districtname }}</td>
+                        <td class="facility-name">{{ row.facilityname }}</td>
+                        <td class="col-center">{{ row.nosdrugsopstock | number }}</td>
+                        <td class="col-center">{{ row.nosindent | number }}</td>
+                        <td class="col-center">{{ row.nositemsindented | number }}</td>
+                        <td class="col-center">{{ row.nosreceipt | number }}</td>
+                        <td class="col-center">{{ row.nositemsreceipts | number }}</td>
+
+                    </tr>
+
+                    <tr *ngIf="!loading && filteredData.length === 0">
+                        <td colspan="8" class="no-data">
+                            No Records Found
+                        </td>
+                    </tr>
+
+                    <tr *ngIf="loading">
+                        <td colspan="8" class="no-data">
+                            Loading dashboard data...
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+</div>
