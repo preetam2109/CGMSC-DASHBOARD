@@ -23,6 +23,7 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { InsertUserPageViewLogmodal } from 'src/app/Model/DashLoginDDL';
 import {  Input, OnChanges, SimpleChanges } from '@angular/core';
+import { ToastrService } from 'ngx-toastr';
 export type ChartOptions = {
   series: ApexAxisChartSeries;
   chart: ApexChart;
@@ -93,7 +94,7 @@ export class SearchingWorkComponent {
   constructor(
     public api: ApiService,
     public spinner: NgxSpinnerService,
-    public DatePipe: DatePipe, private cdr: ChangeDetectorRef, private location: Location,
+    public DatePipe: DatePipe, private cdr: ChangeDetectorRef, private location: Location, private toastr: ToastrService,
 
   ) {
     this.pageName = this.location.path();
@@ -268,15 +269,15 @@ ngOnChanges(changes: SimpleChanges): void {
 
   GetWorkDetails() {
     try {
-
+// debugger;
       this.api.GetWorkDetails(this.workID).subscribe(
         (res) => {
           this.workdetails = res;
-          this.sr = this.workdetails[0]?.sr;
+          // this.sr = this.workdetails[0]?.sr;
           // alert(this.workdetails[0]?.sr || 'SR not found or is null');
-          this.ImageName = this.workdetails[0]?.imageName;
+          // this.ImageName = this.workdetails[0]?.imageName;
           // this.loadProgressImages(this.workdetails[0]);
-          this.loadProgressImages(res[0]);
+          // this.loadProgressImages(res[0]);
           // alert(this.workdetails[0]?.imageName || 'SR not found or is null');
           console.log('workdetails: ', JSON.stringify(this.workdetails));
           var ProgressEnterby = new Date(this.workdetails[0]?.progressEnterby);
@@ -289,6 +290,8 @@ ngOnChanges(changes: SimpleChanges): void {
           this.GetProjectTimelineNEW(this.workID);
 
           this.GetWorkBillStatus(this.workID);
+
+          this.getimagefiles(this.workID);
           // this.updateImagePath(this.ImageName);
           // this.GetImageBinary();
         },
@@ -303,6 +306,90 @@ ngOnChanges(changes: SimpleChanges): void {
 
 
   }
+
+
+imagedata: any;
+
+getimagefiles(workID: any) {
+
+  try {
+    this.spinner.show();
+    this.api.GetProgressImageMongo(workID).subscribe(
+      (res: any) => {
+        this.imagedata = res;
+        // console.log('imagedata: ', this.imagedata);
+
+        if (res && res.status) {
+          this.loadProgressImages(res);
+        } else if (Array.isArray(res) && res.length > 0) {
+          // Fallback: agar kabhi array me data aaye toh
+          if (res[0]?.status === false) {
+            this.progressImages = [];
+            this.toastr.warning(res[0]?.message || 'Images not found');
+          } else {
+            this.loadProgressImages(res[0]);
+          }
+        } else {
+          this.progressImages = [];
+          this.toastr.warning(res?.message || 'Images not found');
+        }
+
+        this.spinner.hide();
+      },
+      (error) => {
+        console.log('error=', JSON.stringify(error));
+        this.progressImages = [];
+        this.toastr.error(error?.error?.message || 'Images not found');
+        this.spinner.hide();
+      }
+    );
+  } catch (ex: any) {
+    console.error('Exception:', ex.message);
+    this.toastr.error('Something went wrong while loading images');
+    this.spinner.hide();
+  }
+}
+
+loadProgressImages(work: any): void {
+
+  this.progressImages = [];
+
+  if (!work) {
+    // console.warn('Work details is undefined or empty');
+    this.toastr.info('No image record found');
+    return;
+  }
+
+  const base64Images = [
+    work.image1,
+    work.image2,
+    work.image3,
+    work.image4,
+    work.image5
+  ];
+
+  this.progressImages = base64Images
+    .filter((img: any) => {
+      if (!img) return false;
+      const cleanImg = String(img).trim().toUpperCase();
+      return cleanImg !== '' && cleanImg !== 'NA' && cleanImg !== 'NULL' && cleanImg !== 'UNDEFINED';
+    })
+    .map((img: string) => {
+      const trimmed = img.trim();
+      if (trimmed.startsWith('data:image')) {
+        return trimmed;
+      }
+      return `data:image/jpeg;base64,${trimmed}`;
+    });
+
+  // Agar status true tha par image1..image5 sab empty/null hain
+  if (this.progressImages.length === 0) {
+    this.toastr.warning(work?.message || 'No progress images available');
+  }
+
+  // console.log('Filtered Progress Images:', this.progressImages);
+}
+
   ngAfterViewInit() {
 
     this.dataSource.paginator = this.paginator;
@@ -400,10 +487,7 @@ ngOnChanges(changes: SimpleChanges): void {
       console.error("Element with ID 'workdetails' not found.");
     }
   }
-  // W3900011
 
-  // readonly imageBaseUrl = 'https://cgmsc.gov.in/himisr/ProgressImages/';
-  // imageName: string = 'W4400269_Image1_68.jpg'; // Ye API se aayega, example: 'W4400269_Image1_68.jpg'
   fullImageUrl: string = '';
 
   updateImagePath(imgName: string) {
@@ -424,119 +508,6 @@ ngOnChanges(changes: SimpleChanges): void {
 
   progressImages: string[] = [];
 
-
-  loadProgressImages(work: any): void {
-    //  
-    this.progressImages = [];
-
-    if (!work) {
-      console.warn('Work details is undefined or empty');
-      return;
-    }
-
-    const imageNames = [
-      work.imageName,
-      work.imageName2,
-      work.imageName3,
-      work.imageName4,
-      work.imageName5
-    ];
-
-    this.progressImages = imageNames
-      .filter((name: any) => {
-        if (!name) return false; // Agar null ya undefined hai toh hata do
-        const cleanName = String(name).trim().toUpperCase();
-
-        return cleanName !== '' && cleanName !== 'NA' && cleanName !== 'NULL' && cleanName !== 'UNDEFINED';
-      })
-      .map((name: string) =>
-        this.imageBaseUrl + name.trim()
-      );
-
-    console.log('Filtered Progress Images:', this.progressImages);
-  }
-
-  // loadProgressImages(work: any): void {
-  // ;
-  //   this.progressImages = [];
-
-  //   if (!work) {
-  //     console.warn('Work details is undefined or empty');
-  //     return;
-  //   }
-
-  //   const imageNames = [
-  //     work.imageName,
-  //     work.imageName2,
-  //     work.imageName3,
-  //     work.imageName4,
-  //     work.imageName5
-  //   ];
-
-  //   this.progressImages = imageNames
-  //     .filter((name: any) =>
-  //       typeof name === 'string' &&
-  //       name.trim() !== '' &&
-  //       name.trim().toUpperCase() !== 'NA'
-  //     )
-  //     .map((name: string) =>
-  //       this.imageBaseUrl + name.trim()
-  //     );
-
-  //   console.log('Progress Images:', this.progressImages);
-  // }
-
-  // loadProgressImages(work: any) {
-
-  //   const imageNames = [
-  //     work.imageName,
-  //     work.imageName2,
-  //     work.imageName3,
-  //     work.imageName4,
-  //     work.imageName5
-  //   ];
-
-  //   this.progressImages = imageNames
-  //     .filter((name: any) =>
-  //       name &&
-  //       name.trim() !== '' &&
-  //       name.toUpperCase() !== 'NA'
-  //     )
-  //     .map((name: string) => this.imageBaseUrl + name);
-
-  //   console.log('All Progress Images:', this.progressImages);
-  // }
-  GetImageBinary() {
-    try {
-      return
-      // ;
-      // https://cgmsc.gov.in/HIMIS_APIN/api/WorkPhysicalProgress/GetImageBinary?sr=${sr}&imgName=${encodedImgName}
-      // https://www.cgmsc.gov.in/HIMIS_APIN/api/WorkPhysicalProgress/GetImageBinary?sr=${sr}&imgName=${encodedImgName}
-      // const sr = 90691;  
-      // const img = 'CGMSC WORK.jpg';
-      // console.log('this.ImageName: ', this.ImageName);
-      // this.api.GetImageBinary(90691, 'CGMSC WORK.jpg').subscribe(
-      // if(this.ImageName != "NA"){
-      this.api.GetImageBinary(this.sr, this.ImageName).subscribe(
-        (res) => {
-          // console.log('Image data11: ', res);
-          this.base64Data = res;
-        },
-        (error) => {
-          console.log('error=', JSON.stringify(error));
-          // alert(`Failed to load image. Please try again later. Error: ${JSON.stringify(error)}`);
-        }
-      );
-      // }
-      // else{
-      //   alert("No image available. Please upload an image to proceed.");
-      // }
-
-    } catch (ex: any) {
-      console.error('Exception:', ex.message);
-      // alert(`Error fetching data: ${ JSON.stringify(ex.message)}`);
-    }
-  }
 
   GetProjectTimeline(workID: any) {
     // this.workID

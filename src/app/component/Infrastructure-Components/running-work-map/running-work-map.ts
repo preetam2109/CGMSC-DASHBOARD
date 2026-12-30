@@ -7,7 +7,7 @@ import { GetDistrict, MainScheme } from 'src/app/Model/DashProgressCount';
 import { ApiService } from 'src/app/service/api.service';
 import { NgxSpinnerService } from 'ngx-spinner';
 import { SearchingWorkComponent } from '../searching-work/searching-work.component';
-
+import { ToastrService } from 'ngx-toastr';
 declare const L: any;
 
 @Component({
@@ -59,14 +59,15 @@ isDivisionUser: boolean = false;
   isSearchingWorkModalOpen = false;
   selectedSearchWorkCode: string | null = null;
   selectedSearchWork: any = null;
-
+imagedata: any;
+progressImages: string[] = [];
   imageBaseUrl = 'https://cgmsc.gov.in/himisr/ProgressImages/';
-isDivisionLocked: boolean = false;
+  isDivisionLocked: boolean = false;
   constructor(
     private http: HttpClient,
     public api: ApiService,
     public spinner: NgxSpinnerService,
-    private ngZone: NgZone
+    private ngZone: NgZone,private toastr: ToastrService
   ) {}
 
   ngOnInit(): void {
@@ -177,33 +178,136 @@ onResetFilters(): void {
     this.selectedSearchWorkCode = null;
   }
 
+  // openImageCarousel(work: any): void {
+  //   this.selectedModalWork = work;
+
+  //   const rawList: string[] = [];
+  //   if (Array.isArray(work.images)) {
+  //     work.images.forEach((img: any) => {
+  //       const name = typeof img === 'string' ? img : (img?.imageName || img?.url || '');
+  //       if (name) rawList.push(name);
+  //     });
+  //   } else if (typeof work.imageNames === 'string' && work.imageNames.trim()) {
+  //     work.imageNames.split(',').forEach((s: string) => {
+  //       if (s.trim()) rawList.push(s.trim());
+  //     });
+  //   }
+
+  //   if (work.imageName && !rawList.includes(work.imageName)) {
+  //     rawList.unshift(work.imageName);
+  //   }
+
+  //   this.carouselImages = rawList.map((fileName, i) => ({
+  //     url: fileName.startsWith('http') ? fileName : `${this.imageBaseUrl}${fileName}`,
+  //     caption: `${work.workName || 'Work'} — Image ${i + 1}`
+  //   }));
+
+  //   this.carouselIndex = 0;
+  //   this.isImageModalOpen = true;
+  // }
+
   openImageCarousel(work: any): void {
-    this.selectedModalWork = work;
+  this.selectedModalWork = work;
+  this.carouselImages = [];
+  this.progressImages = [];
+  this.carouselIndex = 0;
 
-    const rawList: string[] = [];
-    if (Array.isArray(work.images)) {
-      work.images.forEach((img: any) => {
-        const name = typeof img === 'string' ? img : (img?.imageName || img?.url || '');
-        if (name) rawList.push(name);
-      });
-    } else if (typeof work.imageNames === 'string' && work.imageNames.trim()) {
-      work.imageNames.split(',').forEach((s: string) => {
-        if (s.trim()) rawList.push(s.trim());
-      });
-    }
-
-    if (work.imageName && !rawList.includes(work.imageName)) {
-      rawList.unshift(work.imageName);
-    }
-
-    this.carouselImages = rawList.map((fileName, i) => ({
-      url: fileName.startsWith('http') ? fileName : `${this.imageBaseUrl}${fileName}`,
-      caption: `${work.workName || 'Work'} — Image ${i + 1}`
-    }));
-
-    this.carouselIndex = 0;
-    this.isImageModalOpen = true;
+  const workID = work?.work_Id ?? work?.workId ?? work?.work_id ?? work?.id;
+  if (!workID) {
+    this.toastr.warning('Work ID not found');
+    return;
   }
+
+  this.getimagefiles(workID, work);
+}
+
+getimagefiles(workID: any, work: any): void {
+  try {
+    this.spinner.show();
+    this.api.GetProgressImageMongo(workID).subscribe(
+      (res: any) => {
+        this.imagedata = res;
+
+        if (res && res.status) {
+          this.loadProgressImages(res, work);
+        } else if (Array.isArray(res) && res.length > 0) {
+          if (res[0]?.status === false) {
+            this.progressImages = [];
+            this.carouselImages = [];
+            this.toastr.warning(res[0]?.message || 'Images not found');
+          } else {
+            this.loadProgressImages(res[0], work);
+          }
+        } else {
+          this.progressImages = [];
+          this.carouselImages = [];
+          this.toastr.warning(res?.message || 'Images not found');
+        }
+
+        this.spinner.hide();
+
+        // Images milne par hi carousel modal open karein
+        if (this.carouselImages.length > 0) {
+          this.isImageModalOpen = true;
+        }
+      },
+      (error) => {
+        console.log('error=', JSON.stringify(error));
+        this.progressImages = [];
+        this.carouselImages = [];
+        this.toastr.error(error?.error?.message || 'Images not found');
+        this.spinner.hide();
+      }
+    );
+  } catch (ex: any) {
+    console.error('Exception:', ex.message);
+    this.toastr.error('Something went wrong while loading images');
+    this.spinner.hide();
+  }
+}
+
+loadProgressImages(resWork: any, selectedWork?: any): void {
+  this.progressImages = [];
+  this.carouselImages = [];
+
+  if (!resWork) {
+    this.toastr.info('No image record found');
+    return;
+  }
+
+  const base64Images = [
+    resWork.image1,
+    resWork.image2,
+    resWork.image3,
+    resWork.image4,
+    resWork.image5
+  ];
+
+  this.progressImages = base64Images
+    .filter((img: any) => {
+      if (!img) return false;
+      const cleanImg = String(img).trim().toUpperCase();
+      return cleanImg !== '' && cleanImg !== 'NA' && cleanImg !== 'NULL' && cleanImg !== 'UNDEFINED';
+    })
+    .map((img: string) => {
+      const trimmed = img.trim();
+      if (trimmed.startsWith('data:image')) {
+        return trimmed;
+      }
+      return `data:image/jpeg;base64,${trimmed}`;
+    });
+
+  // Carousel modal ke liye url + caption format me map karein
+  const title = selectedWork?.workName || this.selectedModalWork?.workName || 'Work';
+  this.carouselImages = this.progressImages.map((url, i) => ({
+    url,
+    caption: `${title} — Image ${i + 1}`
+  }));
+
+  if (this.progressImages.length === 0) {
+    this.toastr.warning(resWork?.message || 'No progress images available');
+  }
+}
 
   closeImageModal(): void {
     this.isImageModalOpen = false;

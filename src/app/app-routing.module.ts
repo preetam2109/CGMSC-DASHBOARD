@@ -223,6 +223,7 @@ import { DeliveryPerformanceInsights } from './component/ORACLE-DASHBOARD/delive
 import { DrugsPipelineStatusPOGiven } from './component/ORACLE-DASHBOARD/drugs-pipeline-status-po-given/drugs-pipeline-status-po-given';
 import { RunningWorkMap } from './component/Infrastructure-Components/running-work-map/running-work-map';
 import { OpeningBalanceRpoComponent } from './component/opening-balance-rpo/opening-balance-rpo.component';
+import { ContractApplyDetails } from './component/contract-apply-details/contract-apply-details';
 // import { ConversationHodCgmscComponent } from './component/tender-status /conversation-hod-cgmsc/conversation-hod-cgmsc.component';
 // import { TenderStatusDashComponent } from './component/tender-status /tender-status-dash/tender-status-dash.component';
 
@@ -536,6 +537,7 @@ const routes: Routes = [
   { path: 'FundReleaseManagement', component: FundReleaseManagement, canActivate: [RouteGuardService], data: { allowedRoles: ['Chairman', 'GM Finance', 'SSO', 'SE', 'HO_Infra', 'DHS', 'DHS STORE', 'SEC1', 'Chairman', 'CME', 'DME1', 'Warehouse', 'DM PO', 'QC', 'QC2', 'Tenders', 'Division'] } },
   { path: 'DrugPipelineStatusPoGiven', component: DrugsPipelineStatusPOGiven, canActivate: [RouteGuardService], data: { allowedRoles: ['Chairman', 'GM Finance', 'SSO', 'SE', 'DHS', 'DHS STORE', 'SEC1', 'CME', 'DME1', 'DM PO', 'Tenders', 'SMIT', 'SM IT'] } },
   { path: 'RunningWorkMap', component: RunningWorkMap, canActivate: [RouteGuardService], data: { allowedRoles: ['Chairman', 'GM Finance', 'SSO', 'SE', 'HO_Infra', 'DHS', 'DHS STORE', 'SEC1', 'Chairman', 'CME', 'DME1', 'Warehouse', 'DM PO', 'QC', 'QC2', 'Tenders', 'Division'] } },
+  { path: 'ContractApplyDetails', component: ContractApplyDetails, canActivate: [RouteGuardService], data: { allowedRoles: ['Division','SUBE','AE'] } },
   { path: 'drug-pipeline-status-po-given', redirectTo: 'DrugPipelineStatusPoGiven', pathMatch: 'full' },
 
 
