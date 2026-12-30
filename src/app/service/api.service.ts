@@ -252,6 +252,9 @@ private soapbaseUrl = '/ws_stock/Service.asmx';
     return this.http.get<any[]>(`${this.AAM_API_URL}/AAMAdmin/KPIFacilityDetai?distId=${distId}`);
 
   }
+  KPIFacWiseDrillDown(): Observable<any> {
+    return this.http.get<any>(`${this.AAM_API_URL}/AAMAdmin/KPIFacWiseDrillDown`);
+  }
   updateFacilityContact(facilityId: any, contactPersonName: any, phone1: any) {
     // https://dpdmis.in/AAMAPIMR/api/AAMAdmin/updateFacilityContact?facilityId=27955&contactPersonName=Khushboo Sarva&phone1=9399805726
 

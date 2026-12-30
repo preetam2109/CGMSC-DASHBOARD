@@ -1,0 +1,263 @@
+<div class="stock-container">
+
+    <!-- HEADER -->
+    <div class="report-header">
+        <h1>AAM Facility Stock Position</h1>
+    </div>
+
+    <!-- REFRESH INFORMATION -->
+    <div class="refresh-bar">
+
+        <span *ngIf="lastUpdated">
+            Last Updated:
+            {{ lastUpdated | date:'dd-MM-yyyy h:mm a' }}
+        </span>
+
+        <span *ngIf="loading" class="loading-text">
+            <span class="spinner"></span>
+            Loading data...
+        </span>
+
+        <button type="button"
+                class="refresh-btn"
+                (click)="refreshData()"
+                [disabled]="loading">
+            Refresh
+        </button>
+
+    </div>
+
+    <!-- ERROR -->
+    <div class="error-message" *ngIf="errorMessage">
+        {{ errorMessage }}
+    </div>
+
+    <!-- FILTER SECTION -->
+    <div class="filter-section">
+
+        <div class="section-heading">
+            <h3>Filter Records</h3>
+
+            <button type="button" class="reset-btn" (click)="resetFilters()">
+                Reset Filters
+            </button>
+        </div>
+
+        <div class="filter-grid">
+
+            <!-- DISTRICT -->
+            <div class="filter-group">
+                <label>District</label>
+                <select name="selectedDistrict"
+                        [(ngModel)]="selectedDistrict"
+                        (ngModelChange)="onDistrictChange()">
+                    <option value="">All Districts</option>
+                    <option *ngFor="let d of districts; trackBy: trackByOption"
+                            [value]="d.id">
+                        {{ d.name }}
+                    </option>
+                </select>
+            </div>
+
+            <!-- BLOCK -->
+            <div class="filter-group">
+                <label>Block</label>
+                <select name="selectedBlock"
+                        [(ngModel)]="selectedBlock"
+                        (ngModelChange)="onBlockChange()">
+                    <option value="">All Blocks</option>
+                    <option *ngFor="let b of blocks; trackBy: trackByText" [value]="b">
+                        {{ b }}
+                    </option>
+                </select>
+            </div>
+
+            <!-- FACILITY -->
+            <div class="filter-group">
+                <label>Facility</label>
+                <select name="selectedFacility"
+                        [(ngModel)]="selectedFacility"
+                        (ngModelChange)="onFacilityChange()">
+                    <option value="">All Facilities</option>
+                    <option *ngFor="let f of facilities; trackBy: trackByOption"
+                            [value]="f.id">
+                        {{ f.name }}
+                    </option>
+                </select>
+            </div>
+
+            <!-- CATEGORY -->
+            <div class="filter-group">
+                <label>Category Name</label>
+                <select name="selectedCategory"
+                        [(ngModel)]="selectedCategory"
+                        (ngModelChange)="applyFilters()">
+                    <option value="">All Categories</option>
+                    <option *ngFor="let c of categories; trackBy: trackByText" [value]="c">
+                        {{ c }}
+                    </option>
+                </select>
+            </div>
+
+            <!-- ITEM TYPE -->
+            <div class="filter-group">
+                <label>Item Type</label>
+                <select name="selectedItemType"
+                        [(ngModel)]="selectedItemType"
+                        (ngModelChange)="applyFilters()">
+                    <option value="">All Item Types</option>
+                    <option *ngFor="let t of itemTypes; trackBy: trackByText" [value]="t">
+                        {{ t }}
+                    </option>
+                </select>
+            </div>
+
+            <!-- EDL TYPE -->
+            <div class="filter-group">
+                <label>EDL Type</label>
+                <select name="selectedEdlType"
+                        [(ngModel)]="selectedEdlType"
+                        (ngModelChange)="applyFilters()">
+                    <option value="">All EDL Types</option>
+                    <option *ngFor="let e of edlTypes; trackBy: trackByText" [value]="e">
+                        {{ e }}
+                    </option>
+                </select>
+            </div>
+
+            <!-- ITEM SEARCH -->
+            <div class="filter-group search-group">
+                <label>Search Items</label>
+                <input type="text"
+                       name="searchItem"
+                       [(ngModel)]="searchItem"
+                       (ngModelChange)="applyFilters()"
+                       list="itemSearchOptions"
+                       placeholder="Search Item Code - Item Name...">
+                <datalist id="itemSearchOptions">
+                    <option *ngFor="let itemOpt of itemOptions" [value]="itemOpt"></option>
+                </datalist>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- KPI SECTION -->
+    <div class="kpi-grid">
+
+        <div class="kpi-card facilities-card">
+            <div class="kpi-icon">🏥</div>
+            <div class="kpi-content">
+                <span>Total Facilities</span>
+                <h2>{{ totalFacilities | number }}</h2>
+            </div>
+        </div>
+
+        <div class="kpi-card items-card">
+            <div class="kpi-icon">📦</div>
+            <div class="kpi-content">
+                <span>Total Items</span>
+                <h2>{{ totalItems | number }}</h2>
+            </div>
+        </div>
+
+        <div class="kpi-card stock-card">
+            <div class="kpi-icon">📊</div>
+            <div class="kpi-content">
+                <span>Total Current Stock</span>
+                <h2>{{ totalCurrentStock | number }}</h2>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- SUMMARY TABLE -->
+    <div class="table-section">
+
+        <div class="table-header">
+            <div>
+                <h3>Facility-wise Stock Summary Report</h3>
+                <span class="record-count">
+                    Total Records: {{ filteredData.length | number }}
+                </span>
+            </div>
+
+            <button type="button"
+                    class="export-btn"
+                    (click)="exportExcel()"
+                    [disabled]="loading || filteredData.length === 0">
+                Export Excel
+            </button>
+        </div>
+
+        <div class="table-responsive">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>S.No.</th>
+                        <th>District Name</th>
+                        <th>Block Name</th>
+                        <th>Facility Name</th>
+                        <th>Code</th>
+                        <th>Item Type</th>
+                        <th>Items</th>
+                        <th>Strength</th>
+                        <th>EDL Type</th>
+                        <th class="number-column">Current Stock</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr *ngFor="let item of filteredData; let i = index">
+                        <td>{{ i + 1 }}</td>
+                        <td>{{ item.districtName }}</td>
+                        <td>{{ item.blockName }}</td>
+                        <td class="facility-name">{{ item.facilityName }}</td>
+                        <td>{{ item.code }}</td>
+                        <td>{{ item.itemType }}</td>
+                        <td class="item-name">{{ item.itemName }}</td>
+                        <td>{{ item.strength }}</td>
+                        <td>
+                            <span class="edl-badge">{{ item.edlType || '-' }}</span>
+                        </td>
+                        <td class="number-column stock-value">
+                            {{ item.currentStock | number }}
+                        </td>
+                    </tr>
+
+                    <!-- NO DATA -->
+                    <tr *ngIf="!loading && filteredData.length === 0">
+                        <td colspan="10" class="no-data">
+                            No Stock Records Found
+                        </td>
+                    </tr>
+
+                </tbody>
+
+                <!-- TOTAL ROW -->
+                <tfoot *ngIf="filteredData.length > 0">
+                    <tr>
+                        <td colspan="9" class="total-label">
+                            GRAND TOTAL
+                        </td>
+                        <td class="number-column total-value">
+                            {{ totalCurrentStock | number }}
+                        </td>
+                    </tr>
+                </tfoot>
+
+            </table>
+
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="report-footer">
+        AAM Facility Stock Position | Total Records:
+        {{ filteredData.length | number }}
+    </div>
+
+</div>
