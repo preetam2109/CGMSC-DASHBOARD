@@ -920,8 +920,13 @@ private soapbaseUrl = '/ws_stock/Service.asmx';
     // https://cgmsc.gov.in/HIMIS_APIN/api/Work/WorkFill?searchtext=0&workid=0&divisionId=0&distid=0&mainSchemeId=0
   }
   GetWorkDetails(workid: any): Observable<WorkDetails[]> {
+    // https://www.cgmsc.gov.in/himis_apin/api/DetailProgress/GetProgressImageMongo?WorkID=W5500328
     // https://cgmsc.gov.in/HIMIS_APIN/api/Work/GetWorkInfo?workid=W4100398
     return this.http.get<WorkDetails[]>(`${this.apiUrl}/Work/GetWorkInfo?workid=${workid}`);
+  }
+  GetProgressImageMongo(workid: any): Observable<any[]> {
+    // https://www.cgmsc.gov.in/himis_apin/api/DetailProgress/GetProgressImageMongo?WorkID=W5500328
+    return this.http.get<any[]>(`${this.apiUrl}/DetailProgress/GetProgressImageMongo?WorkID=${workid}`);
   }
   GETWorkBillStatus(workid: any): Observable<WorkBillStatus[]> {
     return this.http.get<WorkBillStatus[]>(`${this.apiUrl}/Payment/WorkBillStatus?workid=${workid}`);
@@ -2056,6 +2061,7 @@ private soapbaseUrl = '/ws_stock/Service.asmx';
 
   getPendigBillSummary(divisionid: any) {
     // https://www.cgmsc.gov.in/himis_apin/api/payment/UnionPendigBillSummary?divisionid=D1017
+
     return this.http.get<any[]>(`${this.himis_apin}/payment/UnionPendigBillSummary?divisionid=${divisionid}`);
   }
   getPendigBill(mainSchemeId: any, officeOrder: any, divisionid: any) {

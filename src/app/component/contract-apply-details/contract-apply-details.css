@@ -1,0 +1,198 @@
+.page-wrapper {
+  padding: 16px;
+  background-color: #f4f6f9;
+  min-height: 100vh;
+}
+
+.table-card {
+  background: #ffffff;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+}
+
+/* Header Toolbar */
+.table-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px 20px;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.toolbar-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.toolbar-title h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.record-badge {
+  background: #e0f2fe;
+  color: #0369a1;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+
+.search-field {
+  width: 320px;
+}
+
+/* Responsive Scrollable Table */
+.table-responsive {
+  width: 100%;
+  max-height: 70vh;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.custom-mat-table {
+  width: 100%;
+  min-width: 1100px;
+}
+
+/* Sticky Table Header Styling */
+.custom-mat-table th.mat-header-cell {
+  background-color: #1e3a8a;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.82rem;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  padding: 12px 14px;
+}
+
+/* Sort Arrow White Color */
+::ng-deep .custom-mat-table .mat-sort-header-arrow {
+  color: #ffffff !important;
+}
+
+/* Table Cells */
+.custom-mat-table td.mat-cell {
+  padding: 10px 14px;
+  font-size: 0.85rem;
+  color: #334155;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+/* Zebra Striping & Hover */
+.data-row:nth-child(even) {
+  background-color: #f8fafc;
+}
+
+.data-row:hover {
+  background-color: #eff6ff;
+  transition: background-color 0.15s ease;
+}
+
+/* Column Specific Styles */
+.col-center {
+  text-align: center !important;
+}
+
+.col-num {
+  text-align: right !important;
+  white-space: nowrap;
+}
+
+.col-work {
+  min-width: 240px;
+  max-width: 320px;
+  line-height: 1.4;
+}
+
+.col-contractor {
+  min-width: 180px;
+}
+
+.no-wrap {
+  white-space: nowrap;
+}
+
+.fw-medium {
+  font-weight: 500;
+}
+
+.fw-bold {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.text-success {
+  color: #15803d;
+  font-weight: 500;
+}
+
+/* Chips & Badges */
+.work-id-chip {
+  background: #f1f5f9;
+  color: #1e293b;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge-info {
+  background-color: #e0f2fe;
+  color: #0369a1;
+}
+
+.badge-warning {
+  background-color: #fef3c7;
+  color: #b45309;
+}
+
+.badge-success {
+  background-color: #dcfce7;
+  color: #15803d;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 32px !important;
+  color: #64748b;
+  font-size: 0.95rem;
+}
+
+/* Mobile Responsive Adjustments */
+@media (max-width: 768px) {
+  .page-wrapper {
+    padding: 8px;
+  }
+
+  .table-toolbar {
+    padding: 12px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .search-field {
+    width: 100%;
+  }
+
+  .table-responsive {
+    max-height: 65vh;
+  }
+}

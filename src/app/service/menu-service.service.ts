@@ -1166,6 +1166,27 @@ export class MenuServiceService {
         ]
       },
 
+      SUBE: {
+
+        items: [
+          { label: 'Home', route: '/home' },
+          { label: 'Contract Apply Details', route: '/ContractApplyDetails'},
+          
+          // { label: 'Attendance', route: '/attendance-dash' },
+
+        ]
+      },
+      AE: {
+
+        items: [
+          { label: 'Home', route: '/home' },
+          { label: 'Contract Apply Details', route: '/ContractApplyDetails'},
+          
+          // { label: 'Attendance', route: '/attendance-dash' },
+
+        ]
+      },
+
       QC: {
         items: [
           { label: 'Home', route: '/home' },

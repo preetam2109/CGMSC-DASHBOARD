@@ -1200,7 +1200,7 @@
             <ng-container matColumnDef="work_id">
               <th mat-header-cell *matHeaderCellDef mat-sort-header>Work ID</th>
               <td mat-cell *matCellDef="let element">{{ element.work_id}}/
-                <button class="btn btn-outline-primary btn-sm" (click)="onopenimges(element)" style="padding: 0px;">
+                <button class="btn btn-outline-primary btn-sm"  (click)="onopenimges(element)" style="padding: 0px;">
                   <i class="bi bi-image"></i>View({{ (element.imagename ? 1 : 0) + (element.imagenamE2 ? 1 : 0) }}+)
                 </button>
               </td>
@@ -2440,7 +2440,8 @@
       <div class="modal-header"
         style="background-color: #0000ff; color: white; display: flex; justify-content: space-between; align-items: center; padding: 1rem;">
         <!-- Title me data.work ka use kiya gaya hai -->
-        <h5 class="modal-title m-0">{{ data.work?.work_Id }} - Progress Images</h5>
+        <!-- <h5 class="modal-title m-0">{{ data.work?.work_Id }} - Progress Images</h5> -->
+        <h5 class="modal-title m-0">{{ data.work?.work_id || data.work?.work_Id }} - Progress Images</h5>
         <button type="button" class="btn-close btn-close-white" mat-dialog-close aria-label="Close"
           style="filter: invert(1);"></button>
       </div>

@@ -31,6 +31,7 @@ import { FormsModule } from '@angular/forms';
 import { SelectDropDownModule } from 'ngx-select-dropdown';
 import { DropdownModule } from 'primeng/dropdown';
 import * as XLSX from 'xlsx';
+import { ToastrService } from 'ngx-toastr';
 export type ChartOptions = {
   series: ApexAxisChartSeries;
   chart: ApexChart;
@@ -217,7 +218,7 @@ export class InfrastructureHomeComponent implements OnInit {
     public spinner: NgxSpinnerService,
     private cdr: ChangeDetectorRef,
     private dialog: MatDialog,
-    private location: Location,
+    private location: Location, private toastr: ToastrService
   ) {
     this.pageName = this.location.path();
     this.fullUrl = window.location.href;
@@ -257,7 +258,7 @@ export class InfrastructureHomeComponent implements OnInit {
   }
 
   loadInitialData() {
-    //  ;
+
 
     this.spinner.show();
     var formdate = this.formdate ? this.formdate : 0;
@@ -2596,47 +2597,158 @@ export class InfrastructureHomeComponent implements OnInit {
 
   //  readonly baseImageUrl = 'https://cgmsc.gov.in/himisr/ProgressImages/';
 
-  onopenimges(element: any) {
-    this.selectedWork = element;
-    this.imageUrls = [];
+imagedata: any;
+progressImages: string[] = [];
 
-    const imageKeys = [
-      'imageName',
-      'imageName2',
-      'imageName3',
-      'imageName4',
-      'imageName5',
-    ];
-    imageKeys.forEach((key) => {
-      const imgFile = element[key];
-      // Check if value exists, is not empty string, and not 'NA' / 'null'
-      if (imgFile && imgFile.trim() !== '' && imgFile !== 'NA' && imgFile !== 'null') {
-        this.imageUrls.push(this.baseImageUrl + imgFile.trim()); // trim() zarur lagayein
-      }
-    });
+onopenimges(element: any) {
+  // debugger;
+  this.selectedWork = element;
+  this.progressImages = [];
 
-    // imageKeys.forEach((key) => {
-    //   const imgFile = element[key];
-    //   if (imgFile && imgFile.trim() !== '' && imgFile !== 'NA' && imgFile !== 'null') {
-    //     this.imageUrls.push(this.baseImageUrl + imgFile.trim());    }
-    // });
-
-    if (this.imageUrls.length === 0) {
-      this.imageUrls.push('assets/no-image-placeholder.png');
-    }
-
-    // 👇 YAHAN DHYAN DEIN: Modal open karte time `data` pass karna zaroori hai
-    // 'this.openimages1()' ke andar ya yahan seedha dialog open karein:
-    this.dialog.open(this.openimages, { // 'this.openimages' aapka ViewChild template reference hoga
-      width: '800px',
-      data: {
-        work: this.selectedWork,
-        images: this.imageUrls
-      }
-    });
+  // element se work_id nikal kar API call karein
+  const workID = element?.work_id || element?.work_Id || element?.workID;
+  if (!workID) {
+    this.toastr.warning('Work ID not found');
+    return;
   }
+
+  this.getimagefiles(workID, element);
+}
+
+getimagefiles(workID: any, element: any) {
+  try {
+    this.spinner.show();
+    this.api.GetProgressImageMongo(workID).subscribe(
+      (res: any) => {
+        this.imagedata = res;
+
+        if (res && res.status) {
+          this.loadProgressImages(res);
+        } else if (Array.isArray(res) && res.length > 0) {
+          if (res[0]?.status === false) {
+            this.progressImages = [];
+            this.toastr.warning(res[0]?.message || 'Images not found');
+          } else {
+            this.loadProgressImages(res[0]);
+          }
+        } else {
+          this.progressImages = [];
+          this.toastr.warning(res?.message || 'Images not found');
+        }
+
+        this.spinner.hide();
+
+        // Agar images mil gayi hain tabhi modal open karein
+        if (this.progressImages.length > 0) {
+          this.dialog.open(this.openimages, {
+            width: '800px',
+            data: {
+              work: element,
+              images: this.progressImages
+            }
+          });
+        }
+      },
+      (error) => {
+        console.log('error=', JSON.stringify(error));
+        this.progressImages = [];
+        this.toastr.error(error?.error?.message || 'Images not found');
+        this.spinner.hide();
+      }
+    );
+  } catch (ex: any) {
+    console.error('Exception:', ex.message);
+    this.toastr.error('Something went wrong while loading images');
+    this.spinner.hide();
+  }
+}
+
+loadProgressImages(work: any): void {
+  this.progressImages = [];
+
+  if (!work) {
+    this.toastr.info('No image record found');
+    return;
+  }
+
+  const base64Images = [
+    work.image1,
+    work.image2,
+    work.image3,
+    work.image4,
+    work.image5
+  ];
+
+  this.progressImages = base64Images
+    .filter((img: any) => {
+      if (!img) return false;
+      const cleanImg = String(img).trim().toUpperCase();
+      return cleanImg !== '' && cleanImg !== 'NA' && cleanImg !== 'NULL' && cleanImg !== 'UNDEFINED';
+    })
+    .map((img: string) => {
+      const trimmed = img.trim();
+      if (trimmed.startsWith('data:image')) {
+        return trimmed;
+      }
+      return `data:image/jpeg;base64,${trimmed}`;
+    });
+
+  if (this.progressImages.length === 0) {
+    this.toastr.warning(work?.message || 'No progress images available');
+  }
+}
+
+
+//   onopenimges(element: any) {
+//     debugger;
+
+// // work_id
+
+
+//     this.selectedWork = element;
+//     this.imageUrls = [];
+
+//     const imageKeys = [
+//       'imageName',
+//       'imageName2',
+//       'imageName3',
+//       'imageName4',
+//       'imageName5',
+//     ];
+//     imageKeys.forEach((key) => {
+//       const imgFile = element[key];
+//       // Check if value exists, is not empty string, and not 'NA' / 'null'
+//       if (imgFile && imgFile.trim() !== '' && imgFile !== 'NA' && imgFile !== 'null') {
+//         this.imageUrls.push(this.baseImageUrl + imgFile.trim()); // trim() zarur lagayein
+//       }
+//     });
+
+//     // imageKeys.forEach((key) => {
+//     //   const imgFile = element[key];
+//     //   if (imgFile && imgFile.trim() !== '' && imgFile !== 'NA' && imgFile !== 'null') {
+//     //     this.imageUrls.push(this.baseImageUrl + imgFile.trim());    }
+//     // });
+
+//     if (this.imageUrls.length === 0) {
+//       this.imageUrls.push('assets/no-image-placeholder.png');
+//     }
+
+//     // 👇 YAHAN DHYAN DEIN: Modal open karte time `data` pass karna zaroori hai
+//     // 'this.openimages1()' ke andar ya yahan seedha dialog open karein:
+//     this.dialog.open(this.openimages, { // 'this.openimages' aapka ViewChild template reference hoga
+//       width: '800px',
+//       data: {
+//         work: this.selectedWork,
+//         images: this.imageUrls
+//       }
+//     });
+//   }
+
+
+
   onopenimges1(element: any) {
-    // ;
+
+    console.log('Element:', element);
     this.selectedWork = element;
     this.imageUrls = [];
     // https://cgmsc.gov.in/himisr/ProgressImages/
